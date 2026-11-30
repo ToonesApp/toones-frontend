@@ -326,6 +326,10 @@ export function deleteComment(id: string, commentId: string) {
   return request<{ deleted: boolean; commentCount: number }>(`/sounds/${id}/comments/${commentId}`, { method: 'DELETE', headers: authHeader() })
 }
 
-export function health(): Promise<{ ok: boolean; service: string }> {
-  return request<{ ok: boolean; service: string }>('/health')
+export function health(): Promise<{
+  ok: boolean
+  service: string
+  auth?: { google: boolean; smtp: boolean; appUrl: string }
+}> {
+  return request('/health')
 }
