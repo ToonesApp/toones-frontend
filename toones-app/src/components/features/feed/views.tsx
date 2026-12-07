@@ -26,8 +26,9 @@ export function FeedView() {
   const settling = useFeed((s) => s.settling)
   const tab = useFeed((s) => s.tab)
   const origin = useFeed((s) => s.origin)
+  const nearby = useFeed((s) => s.nearby)
   const { setTab, load } = useFeed.getState()
-  const list = visibleToones({ toones, tab, origin })
+  const list = visibleToones({ toones, nearby, tab, origin })
   const loading = status === 'idle' || (status === 'loading' && !toones.length) || settling
 
   return (

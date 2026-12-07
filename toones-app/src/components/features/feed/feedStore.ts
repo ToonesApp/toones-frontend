@@ -40,9 +40,13 @@ const DEFAULT_SETTINGS: Settings = { autoplay: true, react: true, notify: true }
 const FIRST_SKELETON_MS = 1100
 const SETTLE_MS = 500
 const TOAST_MS = 2000
+/** "Nearby" shows Toones within this many km of the viewer; the backend geo-filters on it. */
+const NEARBY_RADIUS_KM = 100
 
 type FeedState = {
   toones: Toone[]
+  /** Server-side geo-filtered list for the Nearby tab. */
+  nearby: Toone[]
   status: 'idle' | 'loading' | 'ready' | 'error'
   /** Brief skeleton after a tab change. */
   settling: boolean
@@ -64,6 +68,7 @@ type FeedState = {
   hover: boolean
 
   load: () => Promise<void>
+  loadNearby: () => Promise<void>
   setTab: (t: Tab) => void
   toggleLike: (id: string) => void
   loadComments: (id: string, more?: boolean) => Promise<void>
@@ -124,6 +129,7 @@ const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.mess
 
 let settleTimer = 0
 let toastTimer = 0
+let nearbyLoading = false
 /** Latest like request per Toone, so an older response can't overwrite a newer tap. */
 const likeSeq: Record<string, number> = {}
 
@@ -137,6 +143,7 @@ export const useFeed = create<FeedState>()((set, get) => {
 
   return {
     toones: [],
+    nearby: [],
     status: 'idle',
     settling: false,
     tab: 'new',
@@ -168,17 +175,42 @@ export const useFeed = create<FeedState>()((set, get) => {
       }
     },
 
+    loadNearby: async () => {
+      const origin = get().origin
+      if (!origin || nearbyLoading) return
+      nearbyLoading = true
+      try {
+        const { sounds } = await getSounds({ near: origin, radiusKm: NEARBY_RADIUS_KM, limit: 50 })
+        const local = get().toones.filter((t) => t.id.startsWith('local-'))
+        const photos = { ...get().photos }
+        for (const s of sounds) if (s.photos?.length) photos[s.id] = s.photos
+        set({ nearby: [...local, ...sounds.map(fromApi)], photos })
+        if (sounds.length === 0) get().flash(`No Toones within ${NEARBY_RADIUS_KM} km yet`)
+      } catch {
+        get().flash('Could not load nearby Toones')
+      } finally {
+        nearbyLoading = false
+      }
+    },
+
     setTab: (tab) => {
       if (tab === get().tab) return
       set({ tab })
       settle()
-      if (tab !== 'nearby' || get().origin) return
+      if (tab !== 'nearby') return
+      if (get().origin) {
+        void get().loadNearby()
+        return
+      }
       if (!navigator.geolocation) {
         get().flash('Location is unavailable, showing newest first')
         return
       }
       navigator.geolocation.getCurrentPosition(
-        (p) => set({ origin: [p.coords.longitude, p.coords.latitude] }),
+        (p) => {
+          set({ origin: [p.coords.longitude, p.coords.latitude] })
+          void get().loadNearby()
+        },
         () => get().flash('Location is off, showing newest first'),
         { timeout: 8000, maximumAge: 600000 },
       )
@@ -319,11 +351,15 @@ export function shareToone(t: Toone) {
   useFeed.getState().flash('Link copied')
 }
 
-export function visibleToones(s: Pick<FeedState, 'toones' | 'tab' | 'origin'>) {
+export function visibleToones(s: Pick<FeedState, 'toones' | 'tab' | 'origin'> & { nearby?: Toone[] }) {
+  if (s.tab === 'nearby') {
+    const origin = s.origin
+    if (!origin) return s.toones // location unavailable → fall back to newest first
+    const near = s.nearby ?? []
+    return [...near].sort((a, b) => angularDistance(origin, [a.lon, a.lat]) - angularDistance(origin, [b.lon, b.lat]))
+  }
   let list = s.toones
   if (s.tab === 'saved') list = list.filter((t) => t.liked)
-  const origin = s.origin
-  if (s.tab === 'nearby' && origin) list = [...list].sort((a, b) => angularDistance(origin, [a.lon, a.lat]) - angularDistance(origin, [b.lon, b.lat]))
   return list
 }
 

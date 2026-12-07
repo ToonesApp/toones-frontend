@@ -251,10 +251,14 @@ export type ApiComment = {
 export const MAX_COMMENT_LENGTH = 280
 
 /** GET /sounds: newest first. With a stored token the server also fills `mine` and `listened`. */
-export function getSounds(query: { limit?: number; category?: SoundCategory[] } = {}) {
+export function getSounds(query: { limit?: number; category?: SoundCategory[]; near?: [number, number]; radiusKm?: number } = {}) {
   const params = new URLSearchParams()
   if (query.limit) params.set('limit', String(query.limit))
   if (query.category?.length) params.set('category', query.category.join(','))
+  if (query.near && query.radiusKm) {
+    params.set('near', `${query.near[0]},${query.near[1]}`)
+    params.set('radiusKm', String(query.radiusKm))
+  }
   const qs = params.toString() ? `?${params}` : ''
   return request<{ sounds: ApiSound[]; nextBefore: string | null }>(`/sounds${qs}`, { headers: authHeader() })
 }
