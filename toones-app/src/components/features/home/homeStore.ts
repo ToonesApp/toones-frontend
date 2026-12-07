@@ -1,10 +1,10 @@
 import { create } from 'zustand'
 import { countryAt, nearCity, type LngLat, type SearchResult } from '../../lib/geo'
 import { KEYS, read, readJSON, write, writeJSON } from '../../lib/storage'
-import { XP_PER_DROP, XP_PER_LISTEN, levelFromXp } from '../../lib/xp'
+import { levelFromXp } from '../../lib/xp'
 import { canonicalAudioSetLabel } from '../../lib/audioSetLabels'
 import { initialPanelOpen } from './layout'
-import { getSounds, getToken, recordListen, setToken, type ApiSound } from '../../lib/api'
+import { getSounds, getToken, me, recordListen, setToken, type ApiSound } from '../../lib/api'
 
 export type Drop = {
   id: string
@@ -72,7 +72,8 @@ type HomeState = {
   addDrop: (d: Omit<Drop, 'id' | 'when' | 'place'> & { id?: string }) => Drop
   markListened: (id: string) => void
   setPlaying: (p: HomeState['playing']) => void
-  gainXp: (n: number) => void
+  setXp: (xp: number) => { level: number; levelledUp: boolean }
+  hydrate: () => Promise<void>
   flash: (text: string) => void
   goTo: (r: SearchResult) => void
   signOut: () => void
@@ -159,7 +160,7 @@ export const useHome = create<HomeState>()((set, get) => ({
   closeRecord: () => set({ recordOpen: false }),
 
   addDrop: (input) => {
-    const { drops, xp } = get()
+    const { drops } = get()
     const drop: Drop = {
       ...input,
       cat: canonicalAudioSetLabel(input.cat) ?? input.cat,
@@ -167,41 +168,41 @@ export const useHome = create<HomeState>()((set, get) => ({
       when: Date.now(),
       place: countryAt(input.lon, input.lat) ?? 'Open water',
     }
-    const nextXp = xp + XP_PER_DROP
-    const levelled = levelFromXp(nextXp) > levelFromXp(xp)
     const next = [drop, ...drops]
     writeJSON(KEYS.drops, next)
-    write(KEYS.xp, String(nextXp))
-    set({
-      drops: next,
-      xp: nextXp,
-      spot: null,
-      recordOpen: false,
-    })
-    get().flash(levelled ? `Dropped in ${drop.place} · Lv ${levelFromXp(nextXp)}` : `Dropped in ${drop.place} · +${XP_PER_DROP} xp`)
+    set({ drops: next, spot: null, recordOpen: false })
     return drop
   },
 
   markListened: (id) => {
-    const { drops, world, xp, listens } = get()
+    const { drops, world, listens } = get()
     const first = drops.find((d) => d.id === id && !d.listened)
     const other = first || drops.some((d) => d.id === id) ? undefined : world.find((d) => d.id === id && !d.listened)
     const nextDrops = first ? drops.map((d) => (d.id === id ? { ...d, listened: true } : d)) : drops
     const nextWorld = other ? world.map((d) => (d.id === id ? { ...d, listened: true } : d)) : world
-    const nextXp = first || other ? xp + XP_PER_LISTEN : xp
     writeJSON(KEYS.drops, nextDrops)
-    write(KEYS.xp, String(nextXp))
     write(KEYS.listens, String(listens + 1))
-    set({ drops: nextDrops, world: nextWorld, xp: nextXp, listens: listens + 1 })
-    if (other && getToken()) recordListen(id).catch(() => undefined)
+    set({ drops: nextDrops, world: nextWorld, listens: listens + 1 })
+    if ((first || other) && getToken()) recordListen(id).then((res) => get().setXp(res.xp)).catch(() => undefined)
   },
 
   setPlaying: (playing) => set({ playing }),
 
-  gainXp: (n) => {
-    const xp = get().xp + n
+  setXp: (xp) => {
+    const prev = get().xp
     write(KEYS.xp, String(xp))
     set({ xp })
+    return { level: levelFromXp(xp), levelledUp: levelFromXp(xp) > levelFromXp(prev) }
+  },
+
+  hydrate: async () => {
+    if (!getToken()) return
+    try {
+      const user = await me()
+      get().setXp(user.xp)
+    } catch {
+      /* offline or signed out — keep the cached value */
+    }
   },
 
   flash: (text) => {

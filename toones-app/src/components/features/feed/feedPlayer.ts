@@ -1,5 +1,4 @@
 import { getToken, recordListen } from '../../lib/api'
-import { XP_PER_LISTEN } from '../../lib/xp'
 import { useHome } from '../home/homeStore'
 import { synthesize } from '../home/player'
 import { useFeed, visibleToones, type Toone } from './feedStore'
@@ -105,7 +104,7 @@ async function countListen(t: Toone) {
   try {
     const r = await recordListen(t.id)
     useFeed.getState().setListens(t.id, r.playCount)
-    if (r.firstListen) useHome.getState().gainXp(XP_PER_LISTEN)
+    useHome.getState().setXp(r.xp)
   } catch {
     /* listen counts are best-effort */
   }

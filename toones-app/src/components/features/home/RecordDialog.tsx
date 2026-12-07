@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CategoryPicker, ClayButton, PaperChip } from '../../ui'
 import { getToken, uploadSound } from '../../lib/api'
+import { XP_PER_DROP } from '../../lib/xp'
 import { canonicalAudioSetLabel, type AudioSetLabel } from '../../lib/audioSetLabels'
 import { saveClip } from '../../lib/audioStore'
 import { classifySound, preloadYamnet } from '../../lib/classifySound'
@@ -151,10 +152,12 @@ function RecordDialogBody() {
     const name = title.trim() || 'Untitled Toone'
     let id: string = crypto.randomUUID()
     let shared = false
+    let serverXp: number | null = null
     if (r.blob && getToken()) {
       try {
         const res = await uploadSound({ audio: r.blob, title: name, category, lon: s.lon, lat: s.lat, durationSec: r.dur, placeName: spotLabel(s) })
         id = res.sound.id
+        serverXp = res.xp
         shared = true
       } catch {
         /* kept on this device below */
@@ -164,7 +167,12 @@ function RecordDialogBody() {
     const home = useHome.getState()
     const d = home.addDrop({ id, title: name, cat: category, dur: r.dur, lon: s.lon, lat: s.lat, standIn: !r.blob })
     live.popped.set(d.id, performance.now())
-    if (r.blob && !shared) home.flash(getToken() ? 'Couldn’t share it, so it’s saved on this device only' : 'Saved on this device. Sign in to share it.')
+    if (shared && serverXp !== null) {
+      const { level, levelledUp } = home.setXp(serverXp)
+      home.flash(levelledUp ? `Dropped in ${d.place} · Lv ${level}` : `Dropped in ${d.place} · +${XP_PER_DROP} xp`)
+    } else {
+      home.flash(r.blob ? (getToken() ? 'Couldn’t share it, so it’s saved on this device only' : 'Saved on this device. Sign in to share it.') : `Dropped in ${d.place}`)
+    }
     const g = home.globe
     if (g) g.flyTo([d.lon, d.lat], Math.max(g.zoom(), g.fitZoom() + 0.6))
   }
