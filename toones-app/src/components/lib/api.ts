@@ -150,8 +150,6 @@ export type ApiProfile = {
   username: string
   displayName: string
   level: number
-  /** Whether the user confirmed their email. Informational: it never blocks sign-in. */
-  emailVerified: boolean
   look: Look | null
   bio: string
   joinedAt: string
@@ -176,8 +174,6 @@ export type ApiPerson = {
   username: string
   displayName: string
   level: number
-  /** Whether the user confirmed their email. Informational: it never blocks sign-in. */
-  emailVerified: boolean
   look: Look | null
   /** You follow them. */
   following: boolean
