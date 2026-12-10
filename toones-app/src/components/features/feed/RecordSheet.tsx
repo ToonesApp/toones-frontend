@@ -145,11 +145,13 @@ function SheetBody({ open }: { open: boolean }) {
     let id = `local-${crypto.randomUUID()}`
     let audioUrl = r.blob ? URL.createObjectURL(r.blob) : null
     let uploaded = false
+    let serverXp: number | null = null
     if (r.blob && getToken()) {
       try {
         const res = await uploadSound({ audio: r.blob, title: name, category, lon, lat, durationSec: r.dur, placeName: where })
         id = res.sound.id
         audioUrl = res.sound.audioUrl
+        serverXp = res.xp
         uploaded = true
       } catch {
         /* kept on this device below */
@@ -159,6 +161,7 @@ function SheetBody({ open }: { open: boolean }) {
     const home = useHome.getState()
     if (r.blob) await saveClip(id, r.blob).catch(() => undefined)
     home.addDrop({ id, title: name, cat: category, dur: r.dur, lon, lat, standIn: !r.blob })
+    if (uploaded && serverXp !== null) home.setXp(serverXp)
     const me = displayName(home.user)
     feed.prepend({ id, cat: category, name: me, handle: '', when: Date.now(), title: name, place: where, caption: '', dur: r.dur, listens: 0, likes: 0, liked: false, comments: 0, lon, lat, audioUrl, mine: true })
     if (photo) feed.addPhoto(id, photo)

@@ -58,6 +58,7 @@ export default function HomePage() {
 
   useEffect(() => {
     void useHome.getState().loadWorld()
+    void useHome.getState().hydrate()
     return () => stopPlayback()
   }, [])
 
