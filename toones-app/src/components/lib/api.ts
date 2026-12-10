@@ -93,6 +93,14 @@ export function googleLogin(credential: string): Promise<AuthResult> {
   return request<AuthResult>('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) })
 }
 
+/** Why a handle can't be claimed, from GET /auth/username-available. */
+export type UsernameReason = 'invalid' | 'reserved' | 'taken'
+
+/** Live check for the sign-up handle step. Public; the DB unique index is the real guard at register. */
+export function checkUsername(username: string): Promise<{ available: boolean; reason?: UsernameReason }> {
+  return request(`/auth/username-available?username=${encodeURIComponent(username)}`)
+}
+
 /** Asks for a reset email. The server answers the same whether or not the address has an account. */
 export function forgotPassword(email: string): Promise<{ message: string }> {
   return request('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) })

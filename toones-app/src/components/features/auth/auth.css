@@ -48,6 +48,36 @@
 .auth-swap button { padding: 0; border: 0; background: transparent; color: var(--ink); font-weight: 500; text-decoration: underline; cursor: pointer; }
 .auth-swap button:hover { color: var(--terracotta); }
 
+/* Sign-up step progress: dots that fill and stretch as the user advances */
+.auth-progress { display: flex; gap: 6px; justify-content: center; }
+.auth-progress span { width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--well); transition: width var(--t-press), background var(--t-press); }
+.auth-progress span.is-done { background: var(--terracotta); }
+.auth-progress span.is-on { width: 22px; background: var(--terracotta); }
+
+/* Handle field: an @ prefix that lives inside the input */
+.auth-handle { position: relative; }
+.auth-handle .ui-input { padding-left: 26px; }
+.auth-handle__at { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+.auth-hint { min-height: 16px; font-size: 12px; line-height: 1.33; color: var(--muted); }
+.auth-hint[data-state="available"] { color: var(--success); }
+.auth-hint[data-state="taken"], .auth-hint[data-state="reserved"], .auth-hint[data-state="error"] { color: var(--error); }
+
+/* Back + continue sit side by side; the primary keeps the most room */
+.auth-nav { display: flex; gap: 10px; }
+.auth-nav .ui-btn { flex: 1; }
+.auth-nav .ui-btn--ghost { flex: 0 0 auto; min-width: 92px; }
+
+/* Character beat */
+.auth-char, .auth-claim { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.auth-char__stage { width: 180px; height: 190px; border-radius: 24px; background: var(--well); display: grid; place-items: center; overflow: hidden; }
+.auth-char__species { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.auth-char__tile { width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: 16px; background: var(--field); display: grid; place-items: center; cursor: pointer; transition: border-color var(--t-press), background var(--t-press); }
+.auth-char__tile.is-on { border-color: var(--terracotta); background: var(--cream); }
+.auth-char__surprise { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
+.auth-char__surprise:hover { color: var(--terracotta); }
+.auth-claim__line { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-align: center; }
+.auth-claim__line b { color: var(--ink); font-weight: 600; }
+
 .auth-night { position: fixed; z-index: 5; right: 16px; bottom: 16px; }
 
 /* Leaving for Home: the card drops off-screen, chrome fades, the wordmark stays */
