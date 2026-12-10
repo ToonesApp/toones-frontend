@@ -159,7 +159,7 @@ export default function AuthPage() {
   return (
     <div className={leaving ? 'auth is-leaving' : 'auth'} inert={leaving}>
       <header className="auth-header">
-        <PaperChip as={Link} to="/auth" className="auth-wordmark">TOONES</PaperChip>
+        <PaperChip as={Link} to="/" className="auth-wordmark">TOONES</PaperChip>
         <SegmentedTabs aria-label="Sign in or sign up" className="auth-tabs" value={mode} onChange={changeMode} options={TABS} />
         <Link to="/" className="ui-quiet auth-back">Back to home</Link>
       </header>
@@ -253,7 +253,6 @@ export default function AuthPage() {
             <div className="auth-or">or</div>
 
             <div className="auth-social">
-              <ClayButton variant="ghost" disabled title="Coming soon">Continue with Apple</ClayButton>
               {GOOGLE_CLIENT_ID && <GoogleSignIn onCredential={onGoogle} disabled={pending} />}
             </div>
 
