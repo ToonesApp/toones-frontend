@@ -15,3 +15,5 @@
 .menu-rail__dot { position: absolute; top: 6px; right: 8px; width: 10px; height: 10px; border: 2px solid var(--paper); border-radius: 50%; background: var(--terracotta); }
 /* In the phone-width row the marker sits under the item */
 @media (max-width: 899px) { 
+/* Games has no character to read it, so its icon stays easier to see when it is not the current page */
+.games-nav .menu-rail__cell { opacity: max(.9, min(1, calc(.6 + (var(--mag, 1) - 1) * 1.7))); }
