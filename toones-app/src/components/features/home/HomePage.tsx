@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { prefersReducedMotion } from '../../characters/clay'
-import { Fab, MicIcon } from '../../ui'
+import { Fab, MicIcon, PinIcon } from '../../ui'
 import { KEYS, read, readJSON, write } from '../../lib/storage'
 import { ArrivalOverlay } from '../transition/ArrivalOverlay'
 import { useArrival } from '../transition/arrivalStore'
 import { HomeRail } from './HomeRail'
 import { Globe } from './globe/Globe'
-import { useHome, type User } from './homeStore'
+import { spotLabel, useHome, type User } from './homeStore'
 import { initialPanelOpen, isNarrow } from './layout'
 import { BottomBar } from './hud/BottomBar'
 import { Header } from './hud/Header'
@@ -35,11 +35,19 @@ function slideIn(el: HTMLElement): Keyframe[] {
 
 function Corner() {
   const openRecord = useHome((s) => s.openRecord)
+  const spot = useHome((s) => s.spot)
   return (
     <div className="hud-corner" data-arrive="right">
-      <Fab aria-label="Record a Toone" onClick={openRecord}>
-        <MicIcon />
-      </Fab>
+      <div className="hud-fab">
+        <Fab aria-label={spot ? `Record a Toone at ${spotLabel(spot)}` : 'Record a Toone'} onClick={openRecord}>
+          <MicIcon />
+        </Fab>
+        {spot && (
+          <span className="hud-fab__pin" aria-hidden="true">
+            <PinIcon size={12} />
+          </span>
+        )}
+      </div>
     </div>
   )
 }

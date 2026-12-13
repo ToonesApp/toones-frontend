@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ClayButton, IconButton, MicIcon, PauseIcon, PaperChip } from '../../../ui'
+import { CloseIcon, IconButton, MicIcon, PauseIcon, PaperChip, PinIcon } from '../../../ui'
 import { coordText, localTime } from '../../../lib/geo'
 import { fmtDur } from '../format'
 import { findDrop, spotLabel, useHome } from '../homeStore'
@@ -43,25 +43,19 @@ function useMinute() {
   return now
 }
 
-function SpotCard() {
+/** The chosen spot as a small pill. The mic records there; the cross clears it. */
+function SpotPill() {
   const spot = useHome((s) => s.spot)
   const clearSpot = useHome((s) => s.clearSpot)
-  const openRecord = useHome((s) => s.openRecord)
   const now = useMinute()
   if (!spot) return null
   return (
-    <PaperChip radius="card" className="hud-spot">
-      <div className="hud-spot__text">
-        <div className="kicker">Chosen spot</div>
-        <div className="ell hud-spot__name">{spotLabel(spot)}</div>
-        <div className="num hud-muted hud-spot__coord">
-          {coordText(spot.lon, spot.lat)} <span className="nowrap">· {localTime(spot.lon, now)} local</span>
-        </div>
-      </div>
-      <button type="button" className="ui-quiet" onClick={clearSpot}>
-        Clear
+    <PaperChip className="hud-spot" title={`${coordText(spot.lon, spot.lat)} · ${localTime(spot.lon, now)} local`}>
+      <PinIcon size={16} />
+      <span className="ell hud-spot__name">{spotLabel(spot)}</span>
+      <button type="button" className="hud-spot__clear ui-press" aria-label="Clear the chosen spot" onClick={clearSpot}>
+        <CloseIcon size={14} />
       </button>
-      <ClayButton onClick={openRecord}>Drop here</ClayButton>
     </PaperChip>
   )
 }
@@ -71,7 +65,7 @@ export function BottomBar() {
   return (
     <div className="hud-bottom" data-arrive="bottom">
       <Player />
-      {hasSpot && <SpotCard />}
+      {hasSpot && <SpotPill />}
     </div>
   )
 }

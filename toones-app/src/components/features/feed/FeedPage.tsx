@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
-import { Fab, MicIcon, NightToggle } from '../../ui'
+import { Fab, MicIcon } from '../../ui'
 import { FriendsView } from '../friends/FriendsView'
 import { useHome, type User } from '../home/homeStore'
-import { AccountMenu } from '../home/hud/AccountMenu'
+import { TopActions } from '../home/hud/TopActions'
 import { stopPlayback } from '../home/player'
 import type { MenuId } from '../menu/menu'
 import { DetailDrawer } from './DetailDrawer'
@@ -84,10 +84,7 @@ export default function FeedPage() {
         <button type="button" className="brand-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
           TOONES
         </button>
-        <div className="top-right">
-          <NightToggle hideLabel />
-          <AccountMenu />
-        </div>
+        <TopActions />
       </header>
       <FeedRail active={view} />
 

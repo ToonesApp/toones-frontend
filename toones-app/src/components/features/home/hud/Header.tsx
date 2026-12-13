@@ -1,7 +1,6 @@
-import { NightToggle } from '../../../ui'
 import { useHome } from '../homeStore'
-import { AccountMenu } from './AccountMenu'
 import { Search } from './Search'
+import { TopActions } from './TopActions'
 
 export function Header() {
   const globe = useHome((s) => s.globe)
@@ -13,10 +12,7 @@ export function Header() {
         </button>
       </div>
       <Search />
-      <div className="top-right">
-        <NightToggle hideLabel />
-        <AccountMenu />
-      </div>
+      <TopActions />
     </header>
   )
 }
