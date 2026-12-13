@@ -110,3 +110,5 @@
   .games-col > *, .game-card::before, .reveal { animation: none; }
   .game-card { transition: none; }
 }
+
+.games-head .games-streak { margin-top: 8px; color: var(--terracotta); font-weight: 500; }

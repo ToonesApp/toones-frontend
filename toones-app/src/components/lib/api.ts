@@ -336,10 +336,10 @@ export function deleteComment(id: string, commentId: string) {
 
 export type GameBest = { today: number | null; allTime: number | null }
 
-/** GET /games/bests (signed in): your best score today and ever, keyed by game id. */
+/** GET /games/bests (signed in): your best score today and ever, keyed by game id, and your daily play streak. */
 export async function getGameBests() {
-  const body = await request<{ bests: Record<string, GameBest> }>('/games/bests', { headers: authHeader() })
-  return body.bests
+  const body = await request<{ bests: Record<string, GameBest>; streak: number }>('/games/bests', { headers: authHeader() })
+  return body
 }
 
 export type LeaderboardScope = 'daily' | 'all'
@@ -353,7 +353,7 @@ export function getLeaderboard(game: string, scope: LeaderboardScope, audience: 
 
 /** POST /games/:game/scores (signed in). `saved` is false when today's daily challenge was already scored. */
 export function submitGameScore(game: string, run: { score: number; daily: boolean; mode: string }) {
-  return request<{ saved: boolean; best: GameBest; gained: number; xp: number; level: number }>(`/games/${game}/scores`, { method: 'POST', body: JSON.stringify(run), headers: authHeader() })
+  return request<{ saved: boolean; best: GameBest; gained: number; xp: number; level: number; streak: number }>(`/games/${game}/scores`, { method: 'POST', body: JSON.stringify(run), headers: authHeader() })
 }
 
 export function health(): Promise<{

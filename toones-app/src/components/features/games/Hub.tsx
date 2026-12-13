@@ -10,6 +10,7 @@ import type { GameId } from './types'
 
 export function Hub() {
   const bests = useScores((s) => s.bests)
+  const streak = useScores((s) => s.streak)
   const [hot, setHot] = useState<GameId | null>(null)
 
   return (
@@ -17,6 +18,11 @@ export function Hub() {
       <div className="games-head">
         <h1>Games</h1>
         <p>Five rounds, fifteen seconds each. Trust your ears.</p>
+        {streak > 0 && (
+          <p className="games-streak num">
+            {streak} {streak === 1 ? 'day' : 'days'} in a row. Play today to keep it going.
+          </p>
+        )}
       </div>
       {!getToken() && (
         <PaperChip className="games-note">

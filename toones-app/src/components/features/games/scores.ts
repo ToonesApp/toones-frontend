@@ -11,6 +11,8 @@ type ScoreState = {
   bests: Partial<Record<GameId, GameBest>> | null
   /** XP earned by the run that was just saved. */
   gained: number
+  /** Days in a row with a finished run; 0 for guests. */
+  streak: number
   load: () => Promise<void>
   submit: (game: GameId, run: { score: number; daily: boolean; mode: Mode }) => Promise<SaveState>
 }
@@ -18,10 +20,12 @@ type ScoreState = {
 export const useScores = create<ScoreState>()((set, get) => ({
   bests: null,
   gained: 0,
+  streak: 0,
   load: async () => {
-    if (!getToken()) return set({ bests: null })
+    if (!getToken()) return set({ bests: null, streak: 0 })
     try {
-      set({ bests: await getGameBests() })
+      const res = await getGameBests()
+      set({ bests: res.bests, streak: res.streak })
     } catch {
       // Cards show a dash until the server is reachable
     }
@@ -30,7 +34,7 @@ export const useScores = create<ScoreState>()((set, get) => ({
     if (!getToken()) return 'guest'
     try {
       const res = await submitGameScore(game, run)
-      set({ bests: { ...get().bests, [game]: res.best }, gained: res.gained })
+      set({ bests: { ...get().bests, [game]: res.best }, gained: res.gained, streak: res.streak })
       if (res.gained) useHome.getState().setXp(res.xp)
       return res.saved ? 'saved' : 'kept'
     } catch {
