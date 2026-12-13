@@ -5,6 +5,7 @@ import { preload, useClip, useMuted } from './audio'
 import { ROUND_MS, multiplier, pinResult, points, typedMatch, type Answer } from './engine'
 import type { GameDef } from './games'
 import { MiniGlobe } from './MiniGlobe'
+import { playRight, playTick, playWrong } from './sfx'
 import type { Credit, GameItem, Geo, Mode } from './types'
 
 export function CreditLine({ what, credit }: { what: string; credit: Credit }) {
@@ -47,10 +48,10 @@ export function Rounds({ def, mode, rounds, onDone }: RoundsProps) {
         <span className="kicker">
           Round {i + 1} of {rounds.length}
         </span>
-        <span className={streak ? 'round__streak num is-hot' : 'round__streak num'} aria-label={`Streak multiplier ${multiplier(streak)}`}>
+        <span key={streak} className={streak ? 'round__streak num is-hot' : 'round__streak num'} aria-label={`Streak multiplier ${multiplier(streak)}`}>
           ×{multiplier(streak)}
         </span>
-        <span className="round__score num" aria-label={`Score ${score}`}>
+        <span key={score} className="round__score num" aria-label={`Score ${score}`}>
           {score}
         </span>
         <IconButton variant="quiet" aria-label={muted ? 'Turn sound on' : 'Turn sound off and show text'} aria-pressed={muted} title="Sound (M)" onClick={toggleMute}>
@@ -64,6 +65,7 @@ export function Rounds({ def, mode, rounds, onDone }: RoundsProps) {
         item={item}
         streak={streak}
         answer={answer}
+        muted={muted}
         showCaption={muted || clip.failed || !item.audio}
         replay={item.audio && !clip.failed ? clip.replay : null}
         toggleMute={toggleMute}
@@ -90,6 +92,7 @@ type QuestionProps = {
   item: GameItem
   streak: number
   answer: Answer | undefined
+  muted: boolean
   showCaption: boolean
   replay: (() => void) | null
   toggleMute: () => void
@@ -99,7 +102,7 @@ type QuestionProps = {
   last: boolean
 }
 
-function Question({ def, mode, item, streak, answer, showCaption, replay, toggleMute, mascot, onAnswer, onNext, last }: QuestionProps) {
+function Question({ def, mode, item, streak, answer, muted, showCaption, replay, toggleMute, mascot, onAnswer, onNext, last }: QuestionProps) {
   const [left, setLeft] = useState(ROUND_MS)
   const [typed, setTyped] = useState('')
   const [guess, setGuess] = useState<Geo | null>(null)
@@ -122,6 +125,19 @@ function Question({ def, mode, item, streak, answer, showCaption, replay, toggle
   useEffect(() => {
     live.current = { settle, replay, toggleMute }
   })
+
+  // Sound for the result, climbing with the streak; and a tick for the last three seconds
+  const tickSecond = left > 0 && left <= 3000 && !answer ? Math.ceil(left / 1000) : 0
+  useEffect(() => {
+    if (tickSecond) playTick(muted)
+  }, [tickSecond, muted])
+  useEffect(() => {
+    if (!answer) return
+    if (answer.correct) playRight(streak, muted)
+    else playWrong(muted)
+    // Once per answer: the streak and mute state are read as they were when it landed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answer])
 
   useEffect(() => {
     if (answer) return nextRef.current?.focus()
