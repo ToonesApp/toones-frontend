@@ -70,9 +70,9 @@
 
 /* Character beat */
 .auth-char, .auth-claim { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.auth-char__stage { width: 180px; height: 190px; border-radius: 24px; background: var(--well); display: grid; place-items: center; overflow: hidden; }
+.auth-char__stage { width: 180px; height: 190px; border-radius: var(--r-well); background: var(--well); display: grid; place-items: center; overflow: hidden; }
 .auth-char__species { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.auth-char__tile { width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: 16px; background: var(--field); display: grid; place-items: center; cursor: pointer; transition: border-color var(--t-press), background var(--t-press); }
+.auth-char__tile { width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: var(--r-icon); background: var(--field); display: grid; place-items: center; cursor: pointer; transition: border-color var(--t-press), background var(--t-press); }
 .auth-char__tile.is-on { border-color: var(--terracotta); background: var(--cream); }
 .auth-char__surprise { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
 .auth-char__surprise:hover:not(:disabled) { color: var(--terracotta); }
@@ -82,7 +82,7 @@
 .auth-char__parts .ui-seg__tab { flex: 1; min-width: 0; padding: 0 8px; }
 /* One scrolling row, so the step stays short */
 .auth-char__items { display: flex; gap: 8px; width: 100%; overflow-x: auto; padding: 2px 2px 6px; justify-content: safe center; scrollbar-width: thin; }
-.auth-char__tile--sm { flex: none; width: 48px; height: 48px; border-radius: 14px; }
+.auth-char__tile--sm { flex: none; width: 48px; height: 48px; border-radius: var(--r-icon); }
 .auth-char__none { color: var(--muted); font-size: 11px; }
 .auth-char__tile.is-on .auth-char__none { color: #1B2430; }
 /* Short desktop windows (small laptops): a smaller preview keeps the whole card on screen */
