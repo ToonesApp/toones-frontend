@@ -54,16 +54,18 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       pitchWithRotate: false,
       touchPitch: false,
       canvasContextAttributes: { antialias: true },
+      // The landing globe is a very large canvas; a lower pixel ratio keeps it light on high-DPI screens.
+      ...(landing ? { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.25) } : {}),
     })
     mapRef.current = map
-    map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen))
+    map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen, landing))
     map.touchZoomRotate.disableRotation()
     map.keyboard.disableRotation()
     map.addControl(new AttributionControl({ compact: true }), 'bottom-left')
 
     const overlay = new DropOverlay(overlayCanvas)
     let fitZoom = 1.6
-    let nightLevel = landing ? 0 : nightRef.current ? 1 : 0
+    let nightLevel = nightRef.current ? 1 : 0
     let painted = -1
     let lastInteract = performance.now()
     let lastLabel = ''
@@ -101,7 +103,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     }
 
     const recomputeFit = () => {
-      const { R } = globeTarget(node.clientWidth, node.clientHeight, useHome.getState().panelOpen)
+      const { R } = globeTarget(node.clientWidth, node.clientHeight, useHome.getState().panelOpen, landing)
       const z = map.getZoom()
       const now = radiusNow()
       const next = z + Math.log2(sphereRadius(R) / sphereRadius(now))
@@ -206,7 +208,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     const resize = new ResizeObserver(() => {
       const wasFit = Math.abs(map.getZoom() - fitZoom) < 0.05
       map.resize()
-      map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen))
+      map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen, landing))
       const z = recomputeFit()
       if (wasFit) map.jumpTo({ zoom: z })
     })
@@ -251,7 +253,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       last = now
       t += dt
 
-      const target = landing ? 0 : nightRef.current ? 1 : 0
+      const target = nightRef.current ? 1 : 0
       nightLevel = reduce ? target : clamp(nightLevel + Math.sign(target - nightLevel) * (dt / 1.4))
       if (styledRef.current && painted !== nightLevel) {
         paint(map, e())
@@ -295,7 +297,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     const node = map.getContainer()
     const before = useHome.getState().globe?.fitZoom() ?? map.getZoom()
     const wasFit = Math.abs(map.getZoom() - before) < 0.05
-    const padding = globeInsets(node.clientWidth, panelOpen)
+    const padding = globeInsets(node.clientWidth, panelOpen, landing)
     const z = fit.recompute()
     map.easeTo({ padding, ...(wasFit ? { zoom: z } : {}), duration: prefersReducedMotion() ? 0 : 300 })
   }, [panelOpen])
