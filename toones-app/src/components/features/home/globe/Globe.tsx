@@ -15,6 +15,9 @@ import './globe.css'
 // MapLibre resolves its worker next to its own module, which Vite's dep pre-bundling moves.
 setWorkerUrl(workerUrl)
 
+/** Base-map layers the landing globe keeps visible. */
+const LANDING_KEEP = new Set(['background', 'water', 'landcover_ice_shelf', 'landcover_glacier'])
+
 const SPIN_DEG_PER_S = 4
 const IDLE_MS = 4000
 const MAX_ZOOM = 18
@@ -138,6 +141,9 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       setVisible(map, LABEL_LAYER, landing ? false : l.labels)
       setVisible(map, BORDER_LAYER, l.borders)
       if (map.getLayer('toones-night')) map.setLayoutProperty('toones-night', 'visibility', landing ? 'none' : l.sun ? 'visible' : 'none')
+      // The landing globe is drawn far larger than Home's, so the camera sits closer and roads, parks and buildings
+      // would appear. Keep it to what Home's whole-Earth view shows: land, sea, ice and borders.
+      if (landing) setVisible(map, (id) => !LANDING_KEEP.has(id) && !LABEL_LAYER(id) && !BORDER_LAYER(id) && !id.startsWith('toones-'), false)
     }
 
     const onStyle = () => {

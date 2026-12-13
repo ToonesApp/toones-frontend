@@ -1,0 +1,28 @@
+/* The TOONES wordmark, as on the loading screen: terracotta, wide-set capitals. Used top-left on every page. */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brand-wordmark:hover {
+  color: var(--terracotta-hover);
+}
+
+.brand-wordmark:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}

@@ -1,4 +1,5 @@
 import type { LngLat } from '../../lib/geo'
+import { uiZoom } from '../../lib/uiZoom'
 
 /** Globe center on Home's first frame: the Americas and Atlantic. The Auth hand-off globe uses the same view. */
 export const HOME_START: LngLat = [-74, 36]
@@ -10,11 +11,14 @@ export const initialPanelOpen = (W = window.innerWidth) => W >= 1100
 export function globeInsets(W: number, panelOpen: boolean, landing = false) {
   if (landing) return { left: 0, right: 0, top: 0, bottom: 0 }
   const narrow = W < 900
+  // The HUD grows with the interface scale (see uiZoom), so the margins it needs do too.
+  const z = narrow ? 1 : uiZoom()
+  const px = (n: number) => Math.round(n * z)
   return {
-    left: narrow ? 12 : panelOpen ? 400 : 84,
-    right: narrow ? 12 : 84,
-    top: narrow ? 144 : 64,
-    bottom: (narrow ? 76 : 16) + 52,
+    left: px(narrow ? 12 : panelOpen ? 400 : 84),
+    right: px(narrow ? 12 : 84),
+    top: px(narrow ? 144 : 64),
+    bottom: px((narrow ? 76 : 16) + 52),
   }
 }
 

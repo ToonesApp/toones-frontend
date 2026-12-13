@@ -2,8 +2,9 @@
 
 /* Header */
 .auth-header { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
-.auth-wordmark { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: .16em; text-decoration: none; }
-.auth-tabs { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); }
+/* Sits right above the card and spans its width */
+.auth-tabs { display: flex; width: 100%; }
+.auth-tabs .ui-seg__tab { flex: 1; }
 .auth-back { height: 36px; padding: 0 14px; }
 
 /* Scene: full viewport behind the card */
@@ -74,10 +75,23 @@
 .auth-char__tile { width: 54px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: 16px; background: var(--field); display: grid; place-items: center; cursor: pointer; transition: border-color var(--t-press), background var(--t-press); }
 .auth-char__tile.is-on { border-color: var(--terracotta); background: var(--cream); }
 .auth-char__surprise { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
-.auth-char__surprise:hover { color: var(--terracotta); }
+.auth-char__surprise:hover:not(:disabled) { color: var(--terracotta); }
+.auth-char__surprise:disabled { opacity: .4; cursor: default; text-decoration: none; }
+.auth-char__actions { display: flex; gap: 20px; justify-content: center; }
+.auth-char__parts { display: flex; width: 100%; }
+.auth-char__parts .ui-seg__tab { flex: 1; min-width: 0; padding: 0 8px; }
+/* One scrolling row, so the step stays short */
+.auth-char__items { display: flex; gap: 8px; width: 100%; overflow-x: auto; padding: 2px 2px 6px; justify-content: safe center; scrollbar-width: thin; }
+.auth-char__tile--sm { flex: none; width: 48px; height: 48px; border-radius: 14px; }
+.auth-char__none { color: var(--muted); font-size: 11px; }
+.auth-char__tile.is-on .auth-char__none { color: #1B2430; }
+/* Short desktop windows (small laptops): a smaller preview keeps the whole card on screen */
+@media (min-width: 1100px) and (max-height: 800px) { .auth-char__stage { zoom: .78; } }
 .auth-claim__line { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); text-align: center; }
 .auth-claim__line b { color: var(--ink); font-weight: 600; }
 
+/* The chrome follows the interface scale (see lib/uiZoom); the canvas scene scales itself */
+.auth-header, .auth-stack, .auth-night { zoom: var(--ui-zoom, 1); }
 .auth-night { position: fixed; z-index: 5; right: 16px; bottom: 16px; }
 
 /* Leaving for Home: the card drops off-screen, chrome fades, the wordmark stays */

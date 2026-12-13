@@ -10,7 +10,6 @@
 .hud-top { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; pointer-events: none; }
 .hud-top > * { pointer-events: auto; }
 .hud-top__left { display: flex; align-items: center; gap: 8px; }
-.hud-wordmark { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .16em; }
 .hud-search { position: absolute; left: 50%; top: 12px; width: min(360px, 34vw); transform: translateX(-50%); }
 .hud-search__box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 14px; }
 .hud-search__icon { color: var(--muted); }
@@ -135,6 +134,9 @@
 .rec-tag[aria-pressed="true"] { border-color: var(--ink); background: var(--field); color: var(--ink); box-shadow: 0 3px 0 rgb(27 36 48 / 8%); }
 .rec__actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 @keyframes rec-fade { from { opacity: 0; } }
+
+/* The HUD follows the interface scale (see lib/uiZoom); the globe fits itself around it */
+.hud-top, .hud-toast-wrap, .home-rail, .panel, .hud-zoom, .hud-bottom, .hud-corner, .rec { zoom: var(--ui-zoom, 1); }
 
 @media (max-width: 899px) {
   .hud-search, .hud-panel-btn { display: none; }

@@ -1,6 +1,6 @@
-import { startTransition, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { backgroundCss, DEFAULT_LOOK, randomLook, sanitizeLook, SPECIES_OPTIONS, type Look, type Progress } from '../../characters/avatar'
+import { backgroundCss, DEFAULT_LOOK, GLASSES, HAIR, HATS, isUnlocked, OUTFITS, randomLook, sanitizeLook, SPECIES_OPTIONS, type Look, type Option, type Progress } from '../../characters/avatar'
 import { lookDataUrl } from '../../characters/avatarImage'
 import { prefersReducedMotion } from '../../characters/clay'
 import { ClayCharacter } from '../../characters/ClayCharacter'
@@ -22,6 +22,20 @@ const MIN_PASSWORD = 8
 /** A brand-new account: level 1, no badges. Gates which character pieces a random look may use. */
 const NEW_USER: Progress = { level: 1, badges: [] }
 
+/** The short dress-up on the character beat; the full editor lives on the profile. */
+const PARTS = [
+  { value: 'hat', label: 'Hat', opts: HATS },
+  { value: 'glasses', label: 'Glasses', opts: GLASSES },
+  { value: 'outfit', label: 'Outfit', opts: OUTFITS },
+  { value: 'hair', label: 'Hair', opts: HAIR },
+] as const
+type PartId = (typeof PARTS)[number]['value']
+const PART_TABS = PARTS.map(({ value, label }) => ({ value, label }))
+
+/** The same character with nothing on: every accessory off, default face and backdrop. */
+const bare = (species: Look['species']): Look => ({ ...DEFAULT_LOOK, species })
+const isBare = (look: Look) => (Object.keys(DEFAULT_LOOK) as (keyof Look)[]).every((k) => look[k] === bare(look.species)[k])
+
 const IN_COPY = {
   kicker: 'Welcome back',
   title: 'Pick up where you left off.',
@@ -32,7 +46,7 @@ const IN_COPY = {
 const UP_COPY = [
   { kicker: 'New here', title: 'Make your account.', lede: "An email and a password — that's the whole gate." },
   { kicker: 'Say hello', title: 'Who are you?', lede: "A name friends know you by, and a handle that's yours." },
-  { kicker: 'Your face', title: 'Make your Toone.', lede: 'Pick a character now — tweak every detail later.' },
+  { kicker: 'Your face', title: 'Make your Toone.', lede: 'Choose a character, then dress it up. You can change it any time.' },
   { kicker: "You're in", title: 'Welcome aboard.', lede: 'Your spot is claimed. Time to leave your first sound.' },
 ] as const
 
@@ -105,6 +119,9 @@ export default function AuthPage() {
     setServerError(null)
     engine.current?.keystroke()
   }
+
+  const [part, setPart] = useState<PartId>('hat')
+  const partOptions = useMemo(() => (PARTS.find((p) => p.value === part)?.opts ?? HATS).filter((o) => isUnlocked(o, NEW_USER)), [part])
 
   const changeLook = (patch: Partial<Look>) => {
     setLook((l) => ({ ...l, ...patch }))
@@ -255,8 +272,7 @@ export default function AuthPage() {
   return (
     <div className={leaving ? 'auth is-leaving' : 'auth'} inert={leaving}>
       <header className="auth-header">
-        <PaperChip as={Link} to="/" className="auth-wordmark">TOONES</PaperChip>
-        <SegmentedTabs aria-label="Sign in or sign up" className="auth-tabs" value={mode} onChange={changeMode} options={TABS} />
+        <Link to="/" className="brand-wordmark" aria-label="TOONES, home">TOONES</Link>
         <Link to="/" className="ui-quiet auth-back">Back to home</Link>
       </header>
 
@@ -264,6 +280,7 @@ export default function AuthPage() {
 
       <main className="auth-main">
         <div className="auth-stack">
+          <SegmentedTabs aria-label="Sign in or sign up" className="auth-tabs" value={mode} onChange={changeMode} options={TABS} />
           <PaperChip as="form" id="auth-form" radius="card" className="auth-card" ref={formRef} onSubmit={onSubmit} noValidate>
             {up && (
               <div className="auth-progress" aria-hidden="true">
@@ -398,9 +415,31 @@ export default function AuthPage() {
                     </button>
                   ))}
                 </div>
-                <button type="button" className="auth-char__surprise" onClick={() => changeLook(randomLook(NEW_USER))}>
-                  Surprise me
-                </button>
+                <SegmentedTabs aria-label="Dress up" surface="well" className="auth-char__parts" value={part} onChange={setPart} options={PART_TABS} />
+                <div className="auth-char__items" role="radiogroup" aria-label={PARTS.find((p) => p.value === part)?.label}>
+                  {partOptions.map((o: Option<string>) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={look[part] === o.id}
+                      aria-label={o.label}
+                      title={o.label}
+                      className={look[part] === o.id ? 'auth-char__tile auth-char__tile--sm is-on ui-press' : 'auth-char__tile auth-char__tile--sm ui-press'}
+                      onClick={() => changeLook({ [part]: o.id })}
+                    >
+                      {o.id === 'none' ? <span className="auth-char__none">None</span> : <img src={lookDataUrl({ ...look, [part]: o.id } as Look, 96)} width={40} height={40} alt="" draggable={false} />}
+                    </button>
+                  ))}
+                </div>
+                <div className="auth-char__actions">
+                  <button type="button" className="auth-char__surprise" onClick={() => changeLook(randomLook(NEW_USER))}>
+                    Surprise me
+                  </button>
+                  <button type="button" className="auth-char__surprise" disabled={isBare(look)} onClick={() => changeLook(bare(look.species))}>
+                    Clear
+                  </button>
+                </div>
               </div>
             )}
 

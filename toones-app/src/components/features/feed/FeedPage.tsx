@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
-import { Fab, MicIcon, NightToggle, PaperChip } from '../../ui'
+import { Fab, MicIcon, NightToggle } from '../../ui'
 import { FriendsView } from '../friends/FriendsView'
 import { useHome, type User } from '../home/homeStore'
 import { AccountMenu } from '../home/hud/AccountMenu'
@@ -81,9 +81,9 @@ export default function FeedPage() {
     <div ref={scroller} className="feed">
       <Sky />
       <header className="feed-top">
-        <PaperChip as="button" type="button" className="hud-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <button type="button" className="brand-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
           TOONES
-        </PaperChip>
+        </button>
         <AccountMenu />
       </header>
       <FeedRail active={view} />
