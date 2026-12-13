@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useGo } from '../../lib/pageNav'
 import { useNight } from '../../lib/storage'
 import { MENU_PATH, type MenuId } from '../menu/menu'
+import { useChallenges } from '../games/challenges'
 import { GamesButton } from '../menu/GamesButton'
 import { MenuRail } from '../menu/MenuRail'
-import { unreadCount, useFeed } from './feedStore'
+import { useFeed } from './feedStore'
 
 const WAKE_MS = 2500
 const WAKE_RADIUS = 120
@@ -16,7 +17,11 @@ export function FeedRail({ active }: { active: MenuId }) {
   const react = useFeed((s) => s.settings.react)
   const hover = useFeed((s) => s.hover)
   const playing = useFeed((s) => !!s.playing)
-  const unread = useFeed((s) => s.settings.notify && unreadCount(s) > 0)
+  const challenges = useChallenges((s) => s.open)
+  const unread = challenges > 0
+  useEffect(() => {
+    void useChallenges.getState().load()
+  }, [])
   const [awake, setAwake] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   // Toward the feed column: to the right of the desktop rail, above the mobile bottom bar

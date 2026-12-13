@@ -81,6 +81,19 @@ export const GamepadIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const BellIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2 2 0 0 0 4 0" />
+  </Icon>
+)
+
+export const FriendIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="8.5" r="3.5" />
+    <path d="M3.5 19.5c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M18.5 8v5M16 10.5h5" />
+  </Icon>
+)
+
 export const LayersIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 4l8.5 4.5L12 13 3.5 8.5z" />

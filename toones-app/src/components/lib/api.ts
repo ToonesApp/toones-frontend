@@ -342,6 +342,65 @@ export async function getGameBests() {
   return body
 }
 
+export type ApiNotification = {
+  id: string
+  type: 'like' | 'comment' | 'listen' | 'follow' | 'drop' | 'challenge_result'
+  /** globe: news from the map and your Toones. game: news from the games. */
+  kind: 'globe' | 'game'
+  actor: { username: string; displayName: string; look: Look | null }
+  sound: { id: string; title: string; place: string } | null
+  game: string | null
+  /** A comment's text, shortened. */
+  text: string
+  /** challenge_result: the friend's score, then yours. */
+  score: number | null
+  otherScore: number | null
+  read: boolean
+  createdAt: string
+}
+
+/** GET /notifications (signed in): the latest notifications and how many are unread. */
+export function getNotifications() {
+  return request<{ notifications: ApiNotification[]; unread: number }>('/notifications', { headers: authHeader() })
+}
+
+/** POST /notifications/read (signed in): mark some, or all, notifications read. */
+export function markNotificationsRead(what: { ids: string[] } | { all: true }) {
+  return request<{ unread: number }>('/notifications/read', { method: 'POST', body: JSON.stringify(what), headers: authHeader() })
+}
+
+export type ApiChallenge = {
+  id: string
+  /** received: a friend challenged you. sent: you challenged them. */
+  direction: 'received' | 'sent'
+  game: string
+  mode: string
+  /** Deals the same five rounds to both players. */
+  seed: number
+  fromScore: number
+  toScore: number | null
+  status: 'open' | 'done'
+  createdAt: string
+  other: { username: string; displayName: string; look: Look | null } | null
+}
+
+/** GET /games/challenges (signed in): challenges sent to you and by you, newest first. */
+export async function getChallenges() {
+  const body = await request<{ challenges: ApiChallenge[] }>('/games/challenges', { headers: authHeader() })
+  return body.challenges
+}
+
+/** POST /games/challenges (signed in): challenge someone you follow to beat your score on the same rounds. */
+export function sendChallenge(c: { to: string; game: string; mode: string; seed: number; score: number }) {
+  return request<{ id: string }>('/games/challenges', { method: 'POST', body: JSON.stringify(c), headers: authHeader() })
+}
+
+/** POST /games/challenges/:id/result (signed in): your score on a challenge sent to you. */
+export async function submitChallengeResult(id: string, score: number) {
+  const body = await request<{ challenge: ApiChallenge }>(`/games/challenges/${id}/result`, { method: 'POST', body: JSON.stringify({ score }), headers: authHeader() })
+  return body.challenge
+}
+
 export type LeaderboardScope = 'daily' | 'all'
 export type LeaderboardAudience = 'friends' | 'everyone'
 export type LeaderboardEntry = { username: string; displayName: string; look: Look | null; score: number; isMe: boolean }

@@ -1,0 +1,24 @@
+/* Notifications bell and list */
+.notices { position: relative; }
+.notices__btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.notices__count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--terracotta); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.notices__panel { position: absolute; z-index: 40; right: 0; top: 52px; width: min(360px, calc(100vw - 24px)); max-height: min(70dvh, 520px); display: flex; flex-direction: column; gap: 8px; padding: 14px; overflow: hidden; }
+.notices__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.notices__head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.notices__empty { margin: 0; padding: 16px 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.notices__list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; overflow: auto; list-style: none; scrollbar-width: thin; }
+.notice { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: var(--r-icon); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.notice:hover { background: var(--field); }
+.notice.is-unread { background: color-mix(in oklab, var(--terracotta) 9%, transparent); }
+.notice__avatar { position: relative; flex: none; width: 44px; height: 44px; }
+/* The corner badge: blue for the globe, terracotta for games */
+.notice__badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--paper); border-radius: 50%; color: #fff; }
+.notice__badge--globe { background: #2A7FA8; }
+.notice__badge--game { background: #D9822B; }
+.notice__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notice__text { font-size: 14px; line-height: 1.35; }
+.notice__time { color: var(--muted); font-size: 12px; }
+.notice__dot { flex: none; width: 9px; height: 9px; margin-left: auto; border-radius: 50%; background: var(--terracotta); }
+
+/* These panels open from the top bar, which is its own layer for the page-switch cross-fade, so the glass blur cannot reach what is behind them. A solid fill keeps them readable over the zoom controls and the globe. */
+.top-right .hud-menu, .top-right .notices__panel { background: var(--field); -webkit-backdrop-filter: none; backdrop-filter: none; }
