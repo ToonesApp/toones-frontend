@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { checkUsername } from '../../lib/api'
 
 /** The live state of the handle field: what to show beneath it on the identity step. */
@@ -24,36 +24,26 @@ export function suggestHandle(seed: string): string {
  * Returns the current status and whether it's safe to continue (an available handle).
  */
 export function useUsername(username: string): { status: UsernameStatus; ok: boolean } {
-  const [status, setStatus] = useState<UsernameStatus>('empty')
-  const latest = useRef(0)
+  // The answer from the server, tagged with the handle it was for, so a stale answer is never shown for a newer handle
+  const [answer, setAnswer] = useState<{ name: string; status: 'available' | 'taken' | 'reserved' | 'error' } | null>(null)
+  const typed: UsernameStatus | null = username.length === 0 ? 'empty' : username.length < MIN ? 'short' : null
 
   useEffect(() => {
-    if (username.length === 0) {
-      setStatus('empty')
-      return
-    }
-    if (username.length < MIN) {
-      setStatus('short')
-      return
-    }
-
-    setStatus('checking')
-    const token = ++latest.current
+    if (typed) return
+    let current = true
     const timer = window.setTimeout(() => {
       checkUsername(username).then(
-        (r) => {
-          if (token !== latest.current) return
-          setStatus(r.available ? 'available' : r.reason === 'reserved' ? 'reserved' : 'taken')
-        },
-        () => {
-          if (token !== latest.current) return
-          setStatus('error')
-        },
+        (r) => current && setAnswer({ name: username, status: r.available ? 'available' : r.reason === 'reserved' ? 'reserved' : 'taken' }),
+        () => current && setAnswer({ name: username, status: 'error' }),
       )
     }, DEBOUNCE_MS)
 
-    return () => window.clearTimeout(timer)
-  }, [username])
+    return () => {
+      current = false
+      window.clearTimeout(timer)
+    }
+  }, [username, typed])
 
+  const status: UsernameStatus = typed ?? (answer?.name === username ? answer.status : 'checking')
   return { status, ok: status === 'available' }
 }
