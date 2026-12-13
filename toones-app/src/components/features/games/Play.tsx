@@ -122,6 +122,7 @@ function Intro({ def, ready, failed, played, onStart }: IntroProps) {
 
 function Results({ def, run, answers, onAgain, onRetry }: { def: GameDef; run: Run; answers: Answer[]; onAgain: () => void; onRetry: () => void }) {
   const best = useScores((s) => s.bests?.[def.id])
+  const gained = useScores((s) => s.gained)
   const [copied, setCopied] = useState(false)
   const [cheer, setCheer] = useState(0)
   const score = total(answers)
@@ -180,7 +181,7 @@ function Results({ def, run, answers, onAgain, onRetry }: { def: GameDef; run: R
         ) : run.save === 'saving' ? (
           'Saving your score'
         ) : (
-          `${run.save === 'kept' ? 'Your first daily score today stands.' : 'Saved.'} Best today ${best?.today ?? score} · all time ${best?.allTime ?? score}`
+          `${run.save === 'kept' ? 'Your first daily score today stands.' : gained ? `Saved. +${gained} XP.` : 'Saved.'} Best today ${best?.today ?? score} · all time ${best?.allTime ?? score}`
         )}
       </p>
       <div className="game-intro__actions">
