@@ -8,7 +8,7 @@ export function NightToggle({ className, hideLabel }: { className?: string; hide
     <PaperChip
       as="button"
       type="button"
-      className={['ui-night', 'ui-press', className].filter(Boolean).join(' ')}
+      className={['ui-night', hideLabel && 'ui-night--icon', 'ui-press', className].filter(Boolean).join(' ')}
       aria-pressed={night}
       aria-label={night ? 'Switch to day' : 'Switch to night'}
       onClick={toggle}

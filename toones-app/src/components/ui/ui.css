@@ -32,7 +32,7 @@
 /* Icon buttons */
 .ui-icon-btn { display: grid; place-items: center; flex: none; padding: 0; border: 0; }
 .ui-icon-btn--md { width: 44px; height: 44px; border-radius: var(--r-icon); }
-.ui-icon-btn--sm { width: 36px; height: 36px; border-radius: 14px; }
+.ui-icon-btn--sm { width: 36px; height: 36px; border-radius: var(--r-icon); }
 .ui-icon-btn--ink { background: var(--ink); color: var(--field); box-shadow: 0 3px 0 rgb(15 20 27 / 35%); }
 .ui-icon-btn--ink:active { box-shadow: 0 1px 0 rgb(15 20 27 / 35%); }
 .ui-icon-btn--quiet { background: transparent; color: var(--ink); }
@@ -47,7 +47,9 @@
 
 /* Night toggle */
 .ui-night { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 14px; font-size: 14px; font-weight: 500; }
-.ui-night__icon { width: 18px; height: 18px; border-radius: 999px; box-shadow: inset -6px -3px 0 0 var(--ink); transition: box-shadow var(--t-theme); }
+.ui-night--icon { width: 44px; padding: 0; justify-content: center; }
+.top-right { display: flex; align-items: center; gap: 8px; }
+.ui-night__icon { width: 18px; height: 18px; border-radius: var(--r-pill); box-shadow: inset -6px -3px 0 0 var(--ink); transition: box-shadow var(--t-theme); }
 .ui-night[aria-pressed="true"] .ui-night__icon { box-shadow: inset 0 0 0 9px var(--ink); }
 
 /* Text input */
@@ -58,7 +60,7 @@
 
 .cat-pick { position: relative; }
 .cat-pick__list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; max-height: 220px; overflow: auto; border: 1px solid var(--hair3); border-radius: var(--r-input); background: var(--paper, var(--field)); box-shadow: 0 10px 24px rgb(27 36 48 / 12%); }
-.cat-pick__opt { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.cat-pick__opt { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--r-xs); background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .cat-pick__opt.is-active, .cat-pick__opt:hover { background: var(--well); }
 
 /* Quiet text button / link */

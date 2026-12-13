@@ -1,4 +1,4 @@
-import { GlobeIcon, IconButton, LayersIcon, LocateIcon, MinusIcon, PaperChip, PlusIcon } from '../../../ui'
+import { IconButton, LayersIcon, LocateIcon, MinusIcon, PaperChip, PlusIcon } from '../../../ui'
 import { NEW_YORK } from '../../../lib/geo'
 import { useHome, type Layers } from '../homeStore'
 import { usePopover } from '../usePopover'
@@ -38,9 +38,6 @@ export function ZoomControls() {
       <div className="hud-zoom__rule" />
       <IconButton variant="quiet" aria-label="Go to my location" onClick={locate}>
         <LocateIcon />
-      </IconButton>
-      <IconButton variant="quiet" aria-label="Zoom out to whole Earth" onClick={() => globe?.wholeEarth()}>
-        <GlobeIcon />
       </IconButton>
       <div ref={ref} className="hud-zoom__layers">
         <IconButton variant="quiet" aria-label="Map layers" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(!open)}>

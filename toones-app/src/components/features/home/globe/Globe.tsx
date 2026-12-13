@@ -15,6 +15,9 @@ import './globe.css'
 // MapLibre resolves its worker next to its own module, which Vite's dep pre-bundling moves.
 setWorkerUrl(workerUrl)
 
+/** Base-map layers the landing globe keeps visible. */
+const LANDING_KEEP = new Set(['background', 'water', 'landcover_ice_shelf', 'landcover_glacier'])
+
 const SPIN_DEG_PER_S = 4
 const IDLE_MS = 4000
 const MAX_ZOOM = 18
@@ -54,16 +57,18 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       pitchWithRotate: false,
       touchPitch: false,
       canvasContextAttributes: { antialias: true },
+      // The landing globe is a very large canvas; a lower pixel ratio keeps it light on high-DPI screens.
+      ...(landing ? { pixelRatio: Math.min(window.devicePixelRatio || 1, 1.25) } : {}),
     })
     mapRef.current = map
-    map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen))
+    map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen, landing))
     map.touchZoomRotate.disableRotation()
     map.keyboard.disableRotation()
     map.addControl(new AttributionControl({ compact: true }), 'bottom-left')
 
     const overlay = new DropOverlay(overlayCanvas)
     let fitZoom = 1.6
-    let nightLevel = landing ? 0 : nightRef.current ? 1 : 0
+    let nightLevel = nightRef.current ? 1 : 0
     let painted = -1
     let lastInteract = performance.now()
     let lastLabel = ''
@@ -101,7 +106,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     }
 
     const recomputeFit = () => {
-      const { R } = globeTarget(node.clientWidth, node.clientHeight, useHome.getState().panelOpen)
+      const { R } = globeTarget(node.clientWidth, node.clientHeight, useHome.getState().panelOpen, landing)
       const z = map.getZoom()
       const now = radiusNow()
       const next = z + Math.log2(sphereRadius(R) / sphereRadius(now))
@@ -136,6 +141,9 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       setVisible(map, LABEL_LAYER, landing ? false : l.labels)
       setVisible(map, BORDER_LAYER, l.borders)
       if (map.getLayer('toones-night')) map.setLayoutProperty('toones-night', 'visibility', landing ? 'none' : l.sun ? 'visible' : 'none')
+      // The landing globe is drawn far larger than Home's, so the camera sits closer and roads, parks and buildings
+      // would appear. Keep it to what Home's whole-Earth view shows: land, sea, ice and borders.
+      if (landing) setVisible(map, (id) => !LANDING_KEEP.has(id) && !LABEL_LAYER(id) && !BORDER_LAYER(id) && !id.startsWith('toones-'), false)
     }
 
     const onStyle = () => {
@@ -206,7 +214,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     const resize = new ResizeObserver(() => {
       const wasFit = Math.abs(map.getZoom() - fitZoom) < 0.05
       map.resize()
-      map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen))
+      map.setPadding(globeInsets(node.clientWidth, useHome.getState().panelOpen, landing))
       const z = recomputeFit()
       if (wasFit) map.jumpTo({ zoom: z })
     })
@@ -251,7 +259,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
       last = now
       t += dt
 
-      const target = landing ? 0 : nightRef.current ? 1 : 0
+      const target = nightRef.current ? 1 : 0
       nightLevel = reduce ? target : clamp(nightLevel + Math.sign(target - nightLevel) * (dt / 1.4))
       if (styledRef.current && painted !== nightLevel) {
         paint(map, e())
@@ -295,7 +303,7 @@ export function Globe({ landing = false }: { landing?: boolean }) {
     const node = map.getContainer()
     const before = useHome.getState().globe?.fitZoom() ?? map.getZoom()
     const wasFit = Math.abs(map.getZoom() - before) < 0.05
-    const padding = globeInsets(node.clientWidth, panelOpen)
+    const padding = globeInsets(node.clientWidth, panelOpen, landing)
     const z = fit.recompute()
     map.easeTo({ padding, ...(wasFit ? { zoom: z } : {}), duration: prefersReducedMotion() ? 0 : 300 })
   }, [panelOpen])

@@ -7,7 +7,7 @@
 @property --field { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
 @property --well { syntax: '<color>'; inherits: true; initial-value: #E4EBF2; }
 @property --hair { syntax: '<color>'; inherits: true; initial-value: rgb(27 36 48 / 10%); }
-@property --hair2 { syntax: '<color>'; inherits: true; initial-value: rgb(27 36 48 / 12%); }
+@property --hair2 { syntax: '<color>'; inherits: true; initial-value: rgb(27 36 48 / 10%); }
 @property --hair3 { syntax: '<color>'; inherits: true; initial-value: rgb(27 36 48 / 14%); }
 @property --ghost { syntax: '<color>'; inherits: true; initial-value: rgb(255 255 255 / 75%); }
 @property --placeholder { syntax: '<color>'; inherits: true; initial-value: rgb(90 103 116 / 70%); }
@@ -27,7 +27,7 @@
   --field: #FFFFFF;
   --well: #E4EBF2;
   --hair: rgb(27 36 48 / 10%);
-  --hair2: rgb(27 36 48 / 12%);
+  --hair2: rgb(27 36 48 / 10%);
   --hair3: rgb(27 36 48 / 14%);
   --ghost: rgb(255 255 255 / 75%);
   --placeholder: rgb(90 103 116 / 70%);
@@ -61,14 +61,17 @@
   --cat-city: #3D4A58;
 
   /* Radii */
+  /* One scale, used everywhere: pill (buttons, chips, tabs, nav) > card (cards, panels, dialogs, popovers)
+     > well (inputs, options, tiles and media inside cards) > icon (icon buttons, small tiles) > xs (tiny controls) */
   --r-pill: 999px;
-  --r-card: 33px;
+  --r-card: 28px;
   --r-dialog: 28px;
-  --r-well: 27px;
-  --r-fab: 27px;
-  --r-rail: 26px;
-  --r-input: 21px;
-  --r-icon: 18px;
+  --r-rail: 28px;
+  --r-well: 20px;
+  --r-input: 20px;
+  --r-icon: 14px;
+  --r-xs: 8px;
+  --r-fab: 999px;
 
   /* Shadows */
   --shadow-chip: 0 7px 0 rgb(27 36 48 / 5%), 0 16px 28px rgb(27 36 48 / 10%);
@@ -104,7 +107,7 @@
   --field: #10172B;
   --well: #1A243E;
   --hair: rgb(255 255 255 / 12%);
-  --hair2: rgb(255 255 255 / 14%);
+  --hair2: rgb(255 255 255 / 12%);
   --hair3: rgb(255 255 255 / 16%);
   --ghost: rgb(255 255 255 / 7%);
   --placeholder: rgb(165 178 198 / 55%);

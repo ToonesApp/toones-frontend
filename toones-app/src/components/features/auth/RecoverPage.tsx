@@ -15,7 +15,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="auth auth-recover">
       <header className="auth-header">
-        <PaperChip as={Link} to="/auth" className="auth-wordmark">TOONES</PaperChip>
+        <Link to="/auth" className="brand-wordmark" aria-label="TOONES, back to sign in">TOONES</Link>
         <Link to="/auth" className="ui-quiet auth-back">Back to sign in</Link>
       </header>
       <main className="auth-main">

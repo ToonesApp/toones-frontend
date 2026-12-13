@@ -1,15 +1,12 @@
 import { Link } from 'react-router-dom'
 import { Globe } from '../features/home/globe/Globe'
-import { PaperChip } from '../ui'
 import '../../styles/landing.css'
 
 const LandingPage = () => {
   return (
     <main className="landing">
       <header className="landing__header">
-        <PaperChip as="div" radius="pill" className="landing__wordmark">
-          TOONES
-        </PaperChip>
+        <Link to="/" className="brand-wordmark" aria-label="TOONES, home">TOONES</Link>
         <nav className="landing__nav" aria-label="Account">
           <Link className="landing__signin" to="/auth">Sign in</Link>
           <Link className="ui-btn ui-press ui-btn--primary landing__signup" to="/auth">Sign up</Link>

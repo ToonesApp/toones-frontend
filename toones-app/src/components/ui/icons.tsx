@@ -72,6 +72,28 @@ export const GlobeIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7.2 6.5h9.6c2.4 0 3.8 1.9 4.4 5l.6 3.6c.3 1.9-.7 3.4-2.3 3.4-1.1 0-1.8-.6-2.6-1.6l-1.1-1.4H8.2l-1.1 1.4c-.8 1-1.5 1.6-2.6 1.6-1.6 0-2.6-1.5-2.3-3.4l.6-3.6c.6-3.1 2-5 4.4-5z" />
+    <path d="M7.5 10v4M5.5 12h4" />
+    <circle cx="15.8" cy="10.8" r=".7" fill="currentColor" stroke="none" />
+    <circle cx="17.8" cy="12.8" r=".7" fill="currentColor" stroke="none" />
+  </Icon>
+)
+
+export const BellIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15L6 16.5zM10 20.5a2 2 0 0 0 4 0" />
+  </Icon>
+)
+
+export const FriendIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="10" cy="8.5" r="3.5" />
+    <path d="M3.5 19.5c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M18.5 8v5M16 10.5h5" />
+  </Icon>
+)
+
 export const LayersIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 4l8.5 4.5L12 13 3.5 8.5z" />
@@ -168,5 +190,18 @@ export const EyeOffIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.3 7.6A16.7 16.7 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.2-1" />
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+  </Icon>
+)
+
+export const ReplayIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" />
+  </Icon>
+)
+
+export const SoundIcon = ({ off, ...p }: IconProps & { off?: boolean }) => (
+  <Icon size={20} {...p}>
+    <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" />
+    <path d={off ? 'M16 9.5l5 5M21 9.5l-5 5' : 'M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11'} />
   </Icon>
 )

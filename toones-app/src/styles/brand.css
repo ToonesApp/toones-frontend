@@ -1,0 +1,38 @@
+/* The TOONES wordmark, as on the loading screen: terracotta, wide-set capitals. Used top-left on every page. */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.brand-wordmark:hover {
+  color: var(--terracotta-hover);
+}
+
+.brand-wordmark:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-pill);
+}
+
+/* Moving between the main pages: the nav, top bar and corner stay where they are while the rest cross-fades. */
+.home-rail, .feed-rail { view-transition-name: main-nav; }
+.hud-top, .feed-top { view-transition-name: top-bar; }
+.hud-corner, .feed-corner { view-transition-name: corner; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; animation-timing-function: ease; }
+::view-transition-group(main-nav), ::view-transition-group(top-bar), ::view-transition-group(corner) { animation-duration: 240ms; }
+/* After the first in-app switch the page chrome does not replay its entrance animations */
+html[data-soft] .panel > *, html[data-soft] .feed-col > *, html[data-soft] .games-col > *, html[data-soft] .feed-rail, html[data-soft] .feed-top { animation: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; } }

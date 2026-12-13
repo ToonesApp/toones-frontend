@@ -9,9 +9,9 @@ import { ProfileEditor } from '../profile/ProfileEditor'
 import { setNight, useNight } from '../../lib/storage'
 import { ClayButton, PaperChip, SegmentedTabs } from '../../ui'
 import { displayName, useHome } from '../home/homeStore'
-import { inboxMessages, useFeed, visibleToones, type Settings, type Tab } from './feedStore'
-import { accentForLabel } from './format'
-import { ago } from '../home/format'
+import { useFeed, visibleToones, type Settings, type Tab } from './feedStore'
+import { ChallengeRows } from '../games/ChallengeRows'
+import { useChallenges } from '../games/challenges'
 import { SkeletonCard, ToonCard } from './ToonCard'
 
 const TABS: readonly { value: Tab; label: string }[] = [
@@ -74,32 +74,15 @@ function Empty({ title, body, action, onAction }: { title: string; body: string;
 }
 
 export function InboxView() {
-  const toones = useFeed((s) => s.toones)
-  const read = useFeed((s) => s.read)
-  const markRead = useFeed((s) => s.markRead)
-  const messages = inboxMessages(toones)
+  const received = useChallenges((s) => s.list.some((c) => c.direction === 'received'))
 
   return (
     <>
       <div className="feed-head">
         <h1>Inbox</h1>
       </div>
-      {!messages.length && <p className="view-note">Nothing here yet. Messages about your Toones and new drops show up here.</p>}
-      {messages.map((m) => {
-        const unread = !read.includes(m.id)
-        return (
-          <PaperChip key={m.id} as="button" type="button" radius="well" className={unread ? 'msg is-unread ui-press' : 'msg ui-press'} onClick={() => markRead(m.id)}>
-            <span className="avatar avatar--52" style={{ background: accentForLabel(m.cat) }} aria-hidden="true">
-              {m.initial}
-            </span>
-            <span className="msg__body">
-              <span className="msg__text">{m.text}</span>
-              <span className="msg__time">{ago(m.when)}</span>
-            </span>
-            {unread && <span className="msg__dot" aria-label="Unread" />}
-          </PaperChip>
-        )
-      })}
+      <ChallengeRows />
+      {!received && <p className="view-note">Nothing from your friends yet. Game challenges and messages they send you show up here. Likes, listens and new drops are under the bell.</p>}
     </>
   )
 }

@@ -60,7 +60,7 @@ export default function DevPage() {
   return (
     <main className="dev">
       <header className="dev-header">
-        <PaperChip as="span" className="dev-wordmark">TOONES</PaperChip>
+        <span className="brand-wordmark">TOONES</span>
         <SegmentedTabs
           aria-label="Account"
           value={mode}

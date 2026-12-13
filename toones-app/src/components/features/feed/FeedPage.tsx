@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
-import { Fab, MicIcon, NightToggle, PaperChip } from '../../ui'
+import { Fab, MicIcon } from '../../ui'
 import { FriendsView } from '../friends/FriendsView'
 import { useHome, type User } from '../home/homeStore'
-import { AccountMenu } from '../home/hud/AccountMenu'
+import { TopActions } from '../home/hud/TopActions'
 import { stopPlayback } from '../home/player'
 import type { MenuId } from '../menu/menu'
 import { DetailDrawer } from './DetailDrawer'
@@ -81,17 +81,16 @@ export default function FeedPage() {
     <div ref={scroller} className="feed">
       <Sky />
       <header className="feed-top">
-        <PaperChip as="button" type="button" className="hud-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <button type="button" className="brand-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
           TOONES
-        </PaperChip>
-        <AccountMenu />
+        </button>
+        <TopActions />
       </header>
       <FeedRail active={view} />
 
       <main key={view} className="feed-col">{view === 'inbox' ? <InboxView /> : view === 'settings' ? <SettingsView /> : view === 'friends' ? <FriendsView /> : <FeedView />}</main>
 
       <div className="feed-corner">
-        <NightToggle className="feed-night" />
         <Fab aria-label="Record a Toone" onClick={() => useFeed.getState().setSheet(true)}>
           <MicIcon />
         </Fab>

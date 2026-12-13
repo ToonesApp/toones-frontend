@@ -9,6 +9,11 @@
   background: linear-gradient(var(--sky-top), var(--sky-bottom));
 }
 
+.landing__header,
+.landing__hero {
+  zoom: var(--ui-zoom, 1);
+}
+
 .landing__header {
   position: relative;
   z-index: 10;
@@ -17,16 +22,6 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 18px;
-}
-
-.landing__wordmark {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: .16em;
 }
 
 .landing__nav {
@@ -67,7 +62,7 @@
 .landing__hero h1 {
   max-width: 920px;
   margin: 0;
-  font-size: clamp(48px, 7vw, 82px);
+  font-size: clamp(48px, 7vw, 68px);
   font-weight: 600;
   letter-spacing: -.075em;
   line-height: .98;
@@ -91,26 +86,29 @@
 }
 
 .landing__globe {
+  /* --h: how much of the globe shows above the bottom edge. --d: its on-screen diameter.
+     Wide screens get a big dome spanning the width; tall/narrow screens get a taller one so it never looks like a small ball. */
+  --h: clamp(190px, min(45svh, calc(100svh - 420px * var(--ui-zoom, 1) - 50px)), 900px); /* 45svh = globe top at 55% of the page; the other term keeps it clear of the buttons on short screens */
+  --d: min(2200px, max(118vw, calc(var(--h) * 2.3)));
+  --pad: calc(var(--d) * 0.0435); /* the 8% atmosphere margin inside the map box */
   position: absolute;
   z-index: 1;
   bottom: 0;
-  right: 0;
   left: 0;
-  height: 50vh;
-  overflow: hidden;
+  right: 0;
+  height: var(--h);
   pointer-events: none;
-  transform: scale(2);
 }
 
 .landing__globe .globe {
   position: absolute;
-  top: auto;
+  top: calc(var(--pad) * -1);
   right: auto;
-  bottom: 0;
+  bottom: auto;
   left: 50%;
-  width: min(82vw, 760px);
-  height: min(82vw, 760px);
-  transform: translate(-50%, 50%);
+  width: calc(var(--d) + var(--pad) * 2);
+  height: calc(var(--d) + var(--pad) * 2);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -147,12 +145,4 @@
     display: none;
   }
 
-  .landing__globe {
-    height: 50vh;
-  }
-
-  .landing__globe .globe {
-    width: min(112vw, 620px);
-    height: min(112vw, 620px);
-  }
 }
