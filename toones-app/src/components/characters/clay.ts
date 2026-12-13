@@ -339,8 +339,12 @@ export function stepNotes(g: CanvasRenderingContext2D, notes: Note[], dt: number
 }
 
 /** Sizes a canvas backing store to its CSS box; returns the 2D context set to CSS pixels. */
+/** The CSS zoom in effect on an element (1 when none, or in browsers without currentCSSZoom). */
+export const cssZoom = (el: Element) => (el as Element & { currentCSSZoom?: number }).currentCSSZoom ?? 1
+
 export function fitCanvas(c: HTMLCanvasElement) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  // A canvas inside zoomed chrome (see lib/uiZoom) is shown larger than its layout size, so it needs matching extra pixels to stay sharp.
+  const dpr = Math.min((window.devicePixelRatio || 1) * cssZoom(c), 3)
   const w = c.clientWidth
   const h = c.clientHeight
   if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {

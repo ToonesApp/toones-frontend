@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { geoDistance, geoInterpolate, geoOrthographic, geoPath, type GeoProjection } from 'd3-geo'
-import { clamp, fitCanvas, prefersReducedMotion, smoothstep } from '../../characters/clay'
+import { clamp, cssZoom, fitCanvas, prefersReducedMotion, smoothstep } from '../../characters/clay'
 import type { LngLat } from '../../lib/geo'
 import { useNight } from '../../lib/storage'
 import { drawHandoffGlobe, loadHandoffGeo, type HandoffGeo } from '../transition/handoffGlobe'
@@ -133,8 +133,10 @@ export function MiniGlobe({ target = null, guess = null, onPick, label }: MiniGl
     }
     const onMove = (e: PointerEvent) => {
       if (!drag || !view) return
-      const dx = e.clientX - drag.x
-      const dy = e.clientY - drag.y
+      // Pointer coordinates are on screen; the globe is measured in layout pixels, which differ under CSS zoom.
+      const z = cssZoom(c)
+      const dx = (e.clientX - drag.x) / z
+      const dy = (e.clientY - drag.y) / z
       const k = 180 / (Math.PI * view.R)
       drag = { x: e.clientX, y: e.clientY, moved: drag.moved + Math.abs(dx) + Math.abs(dy) }
       turn(-dx * k, dy * k)
@@ -144,8 +146,9 @@ export function MiniGlobe({ target = null, guess = null, onPick, label }: MiniGl
       drag = null
       if (!tap || !view) return
       const r = c.getBoundingClientRect()
-      const x = e.clientX - r.left
-      const y = e.clientY - r.top
+      const z = cssZoom(c)
+      const x = (e.clientX - r.left) / z
+      const y = (e.clientY - r.top) / z
       const at = Math.hypot(x - view.cx, y - view.cy) <= view.R ? view.proj.invert?.([x, y]) : null
       if (at) props.current.onPick?.({ lng: at[0], lat: at[1] })
     }

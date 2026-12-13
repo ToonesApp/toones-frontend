@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
-import { NightToggle, PaperChip } from '../../ui'
+import { NightToggle } from '../../ui'
 import { FeedSky } from '../feed/skyEngine'
 import { useHome, type User } from '../home/homeStore'
 import { AccountMenu } from '../home/hud/AccountMenu'
@@ -46,9 +46,9 @@ export default function GamesPage() {
     <div className="games">
       <Sky />
       <header className="hud-top">
-        <PaperChip as={Link} to="/home" className="hud-wordmark ui-press games-wordmark" aria-label="TOONES, back to the globe">
+        <Link to="/home" className="brand-wordmark ui-press" aria-label="TOONES, back to the globe">
           TOONES
-        </PaperChip>
+        </Link>
         <div className="games-top__right">
           <NightToggle className="games-night" />
           <AccountMenu />
