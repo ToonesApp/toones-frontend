@@ -320,7 +320,7 @@ export class AuthSceneEngine {
     } else {
       // Home has no scrollbar: target its viewport box, mapped into this canvas
       const VW = window.innerWidth
-      const T = globeTarget(VW, window.innerHeight, initialPanelOpen(VW))
+      const T = globeTarget(VW, window.innerHeight, initialPanelOpen())
       morph = { ex: lerp(LW / 2, T.cx - r.left, pull), ey: lerp(LH * 0.985, T.cy - r.top, pull), rx: lerp(LW * 0.62, T.R, pull), ry: lerp(LH * 0.2, T.R, pull), rx0: LW * 0.62 }
       drawHandoffGlobe(g, { cx: morph.ex, cy: morph.ey, rx: morph.rx, ry: morph.ry, night: e, reveal: pull, hill: { color: hc, alpha: lerp(0.72, 0.86, e) }, geo: this.geo })
     }

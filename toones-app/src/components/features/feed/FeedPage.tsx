@@ -84,14 +84,16 @@ export default function FeedPage() {
         <button type="button" className="brand-wordmark ui-press" aria-label="TOONES, back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
           TOONES
         </button>
-        <AccountMenu />
+        <div className="top-right">
+          <NightToggle hideLabel />
+          <AccountMenu />
+        </div>
       </header>
       <FeedRail active={view} />
 
       <main key={view} className="feed-col">{view === 'inbox' ? <InboxView /> : view === 'settings' ? <SettingsView /> : view === 'friends' ? <FriendsView /> : <FeedView />}</main>
 
       <div className="feed-corner">
-        <NightToggle className="feed-night" />
         <Fab aria-label="Record a Toone" onClick={() => useFeed.getState().setSheet(true)}>
           <MicIcon />
         </Fab>

@@ -1,10 +1,14 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
+import { useGo } from '../../lib/pageNav'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
 import { NightToggle } from '../../ui'
 import { FeedSky } from '../feed/skyEngine'
 import { useHome, type User } from '../home/homeStore'
 import { AccountMenu } from '../home/hud/AccountMenu'
+import { GamesButton } from '../menu/GamesButton'
+import { MenuRail } from '../menu/MenuRail'
+import { MENU_PATH } from '../menu/menu'
 import { stopPlayback } from '../home/player'
 import { Hub } from './Hub'
 import { useScores } from './scores'
@@ -36,6 +40,7 @@ function Sky() {
 }
 
 export default function GamesPage() {
+  const go = useGo()
   useEffect(() => {
     stopPlayback()
     useHome.setState({ user: readJSON<User>(KEYS.user, { name: '', email: '' }), xp: Number(read(KEYS.xp) ?? 0) || 0 })
@@ -46,14 +51,20 @@ export default function GamesPage() {
     <div className="games">
       <Sky />
       <header className="hud-top">
-        <Link to="/home" className="brand-wordmark ui-press" aria-label="TOONES, back to the globe">
-          TOONES
-        </Link>
-        <div className="games-top__right">
-          <NightToggle className="games-night" />
+        <div className="hud-top__left">
+          <Link to="/home" className="brand-wordmark ui-press" aria-label="TOONES, back to the globe">
+            TOONES
+          </Link>
+        </div>
+        <div className="top-right">
+          <NightToggle hideLabel />
           <AccountMenu />
         </div>
       </header>
+      <div className="home-rail">
+        <MenuRail active={null} onSelect={(id) => go(MENU_PATH[id])} />
+        <GamesButton active />
+      </div>
       <Suspense fallback={null}>
         <Routes>
           <Route index element={<Hub />} />

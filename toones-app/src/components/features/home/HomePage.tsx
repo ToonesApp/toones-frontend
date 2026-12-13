@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { prefersReducedMotion } from '../../characters/clay'
-import { Fab, MicIcon, NightToggle, PaperChip } from '../../ui'
+import { Fab, MicIcon } from '../../ui'
 import { KEYS, read, readJSON, write } from '../../lib/storage'
 import { ArrivalOverlay } from '../transition/ArrivalOverlay'
 import { useArrival } from '../transition/arrivalStore'
 import { HomeRail } from './HomeRail'
-import { DropsPanel } from './DropsPanel'
 import { Globe } from './globe/Globe'
 import { useHome, type User } from './homeStore'
 import { initialPanelOpen, isNarrow } from './layout'
@@ -35,19 +34,9 @@ function slideIn(el: HTMLElement): Keyframe[] {
 }
 
 function Corner() {
-  const count = useHome((s) => s.drops.length)
-  const setPanel = useHome((s) => s.setPanel)
   const openRecord = useHome((s) => s.openRecord)
-  const navigate = useNavigate()
   return (
     <div className="hud-corner" data-arrive="right">
-      <PaperChip as="button" type="button" className="hud-games-btn ui-press" onClick={() => navigate('/games')}>
-        Games
-      </PaperChip>
-      <PaperChip as="button" type="button" className="hud-drops-btn ui-press" aria-controls="drops-panel" onClick={() => setPanel(true)}>
-        {count ? `Drops · ${count}` : 'Drops'}
-      </PaperChip>
-      <NightToggle className="hud-night" />
       <Fab aria-label="Record a Toone" onClick={openRecord}>
         <MicIcon />
       </Fab>
@@ -132,7 +121,6 @@ export default function HomePage() {
       <Header />
       <Toast />
       <HomeRail />
-      <DropsPanel />
       <ZoomControls />
       <BottomBar />
       <Corner />

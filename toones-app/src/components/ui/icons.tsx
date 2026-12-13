@@ -72,6 +72,15 @@ export const GlobeIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const GamepadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7.2 6.5h9.6c2.4 0 3.8 1.9 4.4 5l.6 3.6c.3 1.9-.7 3.4-2.3 3.4-1.1 0-1.8-.6-2.6-1.6l-1.1-1.4H8.2l-1.1 1.4c-.8 1-1.5 1.6-2.6 1.6-1.6 0-2.6-1.5-2.3-3.4l.6-3.6c.6-3.1 2-5 4.4-5z" />
+    <path d="M7.5 10v4M5.5 12h4" />
+    <circle cx="15.8" cy="10.8" r=".7" fill="currentColor" stroke="none" />
+    <circle cx="17.8" cy="12.8" r=".7" fill="currentColor" stroke="none" />
+  </Icon>
+)
+
 export const LayersIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M12 4l8.5 4.5L12 13 3.5 8.5z" />

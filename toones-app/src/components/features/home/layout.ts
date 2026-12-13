@@ -5,7 +5,8 @@ import { uiZoom } from '../../lib/uiZoom'
 export const HOME_START: LngLat = [-74, 36]
 
 /** Panel state on first load; the hand-off globe targets the box it leaves free. */
-export const initialPanelOpen = (W = window.innerWidth) => W >= 1100
+/** Closed until asked for, so the globe is the whole picture. */
+export const initialPanelOpen = () => false
 
 /** HUD edges around the globe. The globe never sits under the HUD; the Auth → Home transition targets the same box. */
 export function globeInsets(W: number, panelOpen: boolean, landing = false) {

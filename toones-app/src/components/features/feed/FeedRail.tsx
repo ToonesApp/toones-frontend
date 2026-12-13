@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useGo } from '../../lib/pageNav'
 import { useNight } from '../../lib/storage'
 import { MENU_PATH, type MenuId } from '../menu/menu'
+import { GamesButton } from '../menu/GamesButton'
 import { MenuRail } from '../menu/MenuRail'
 import { unreadCount, useFeed } from './feedStore'
 
@@ -10,7 +11,7 @@ const WAKE_RADIUS = 120
 
 /** Rail on the Feed: looks toward a hovered card, sleeps at night, the Feed character talks while anything plays. */
 export function FeedRail({ active }: { active: MenuId }) {
-  const navigate = useNavigate()
+  const go = useGo()
   const [night] = useNight()
   const react = useFeed((s) => s.settings.react)
   const hover = useFeed((s) => s.hover)
@@ -52,13 +53,14 @@ export function FeedRail({ active }: { active: MenuId }) {
       <MenuRail
         active={active}
         unread={unread}
-        onSelect={(id) => navigate(MENU_PATH[id])}
+        onSelect={(id) => go(MENU_PATH[id])}
         character={(id) => ({
           mood: react && id === 'feed' && playing ? 'talk' : asleep ? 'sleep' : 'idle',
           lookAt: gaze,
           bounce: react && hover ? 3 : 0,
         })}
       />
+      <GamesButton />
     </div>
   )
 }

@@ -1,6 +1,17 @@
-.menu-rail { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
-.menu-rail__cell { position: relative; display: flex; flex-direction: column; align-items: center; width: 56px; height: 68px; padding: 4px 0 0; border: 0; border-radius: var(--r-icon); background: transparent; color: var(--ink); opacity: .6; }
-.menu-rail__cell:hover { opacity: .85; }
-.menu-rail__cell[aria-current="page"] { opacity: 1; background: var(--field); box-shadow: 0 3px 0 rgb(27 36 48 / 8%); }
+.menu-rail { display: flex; flex-direction: column; gap: 8px; padding: 16px 12px; border-radius: 999px; }
+.menu-rail__cell { position: relative; display: flex; flex-direction: column; align-items: center; width: 60px; height: 72px; padding: 6px 0 0; border: 0; border-radius: 30px; background: transparent; color: var(--ink); opacity: min(1, calc(.6 + (var(--mag, 1) - 1) * 1.7)); scale: var(--mag, 1); }
+/* The dock swell glides with the pointer (transform is left to the press effect) */
+.menu-rail__cell.ui-press { transition: scale 150ms cubic-bezier(.2, .8, .3, 1), opacity 150ms, transform var(--t-press); }
+/* The page you are on keeps the full dock swell */
+.menu-rail__cell[aria-current="page"] { opacity: 1; scale: max(var(--mag, 1), 1.22); }
+@media (prefers-reduced-motion: reduce) { .menu-rail__cell.ui-press { transition: none; } }
+.menu-rail__icon { display: grid; place-items: center; width: 48px; height: 48px; }
+/* Games has no mascot, so its icon sits on a soft round tile like the characters' bodies */
+.games-nav .menu-rail__cell { height: 56px; padding: 0; justify-content: center; }
+.games-nav .menu-rail__icon { width: 44px; height: 44px; margin: 0; border-radius: 50%; background: color-mix(in srgb, var(--terracotta) 20%, transparent); color: var(--terracotta); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--terracotta) 22%, transparent); transition: rotate 220ms cubic-bezier(.2, .8, .3, 1); }
+.games-nav .menu-rail__icon .ui-icon { stroke-width: 1.7; }
+.games-nav .menu-rail__cell:hover .menu-rail__icon, .games-nav .menu-rail__cell[aria-current="page"] .menu-rail__icon { rotate: -8deg; }
 .menu-rail__label { margin-top: -2px; font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: .02em; }
 .menu-rail__dot { position: absolute; top: 6px; right: 8px; width: 10px; height: 10px; border: 2px solid var(--paper); border-radius: 50%; background: var(--terracotta); }
+/* In the phone-width row the marker sits under the item */
+@media (max-width: 899px) { 

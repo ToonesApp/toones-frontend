@@ -43,18 +43,6 @@ function useMinute() {
   return now
 }
 
-function Hint() {
-  const looking = useHome((s) => s.looking)
-  const hasDrops = useHome((s) => s.drops.length > 0)
-  const now = useMinute()
-  return (
-    <PaperChip className="hud-hint num" role="status">
-      <span className="ell hud-hint__main">{looking ? `${looking.label} · ${localTime(looking.lon, now)} local` : 'Loading Earth'}</span>
-      {looking && <span className="ell hud-muted">{hasDrops ? 'Click a spot or a pin' : 'Click anywhere to choose a spot'}</span>}
-    </PaperChip>
-  )
-}
-
 function SpotCard() {
   const spot = useHome((s) => s.spot)
   const clearSpot = useHome((s) => s.clearSpot)
@@ -83,7 +71,7 @@ export function BottomBar() {
   return (
     <div className="hud-bottom" data-arrive="bottom">
       <Player />
-      {hasSpot ? <SpotCard /> : <Hint />}
+      {hasSpot && <SpotCard />}
     </div>
   )
 }

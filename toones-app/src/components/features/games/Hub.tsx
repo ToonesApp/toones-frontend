@@ -25,9 +25,8 @@ export function Hub() {
       )}
       <div className="games-grid">
         {GAMES.map((g) => (
-          <Link
+          <article
             key={g.id}
-            to={g.id}
             className="game-card"
             style={{ '--tint': SPECIES[g.species].fill } as CSSProperties}
             onPointerEnter={() => setHot(g.id)}
@@ -43,9 +42,11 @@ export function Hub() {
                 <span className="kicker">Best</span>
                 {bests?.[g.id]?.allTime ?? '–'}
               </span>
-              <span className="ui-btn ui-btn--ink game-card__go">Play</span>
+              <Link to={g.id} className="ui-btn ui-btn--ink ui-press game-card__go" aria-label={`Play ${g.title}`}>
+                Play
+              </Link>
             </span>
-          </Link>
+          </article>
         ))}
       </div>
       <Link to="credits" className="ui-quiet games-credits-link">

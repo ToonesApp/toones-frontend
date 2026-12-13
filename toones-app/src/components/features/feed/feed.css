@@ -7,10 +7,9 @@
 /* Chrome */
 .feed-top { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; pointer-events: none; }
 .feed-top > * { pointer-events: auto; }
-.feed-rail { position: fixed; z-index: 25; left: 16px; top: 64px; }
-.feed-corner { position: fixed; z-index: 30; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
-.feed-night .ui-night__icon { width: 20px; height: 20px; box-shadow: inset -7px -3px 0 0 var(--ink); }
-.feed-night[aria-pressed="true"] .ui-night__icon { box-shadow: inset 0 0 0 10px var(--ink); }
+.feed-rail { position: fixed; z-index: 25; left: 16px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none; }
+.feed-rail > * { pointer-events: auto; }
+.feed-corner { position: fixed; z-index: 30; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 10px; }
 .feed-toast-wrap { position: fixed; z-index: 60; top: 60px; left: 50%; transform: translateX(-50%); pointer-events: none; }
 .feed-toast { display: flex; align-items: center; height: 36px; padding: 0 16px; border-radius: var(--r-pill); background: #1B2430; color: #fff; font-size: 14px; white-space: nowrap; opacity: 0; transform: translateY(-8px); transition: opacity 350ms, transform 350ms; }
 .feed-toast.is-on { opacity: 1; transform: none; }
@@ -190,8 +189,11 @@ button.comment__note { cursor: pointer; }
 
 @media (max-width: 759px) {
   .feed-col { width: calc(100% - 24px); padding-bottom: 190px; }
-  .feed-rail { left: 0; right: 0; top: auto; bottom: 0; }
-  .feed-rail .menu-rail { flex-direction: row; justify-content: space-around; border-bottom: 0; border-radius: 26px 26px 0 0; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .feed-rail { left: 0; right: 0; top: auto; bottom: 0; flex-direction: row; align-items: flex-end; gap: 6px; padding: 0 6px; }
+  .feed-rail .menu-rail:first-child { flex: 1; min-width: 0; }
+  .feed-rail .menu-rail__cell { width: 50px; }
+  .feed-rail .games-nav { border-bottom: 0; border-radius: 26px 26px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .feed-rail .menu-rail { flex-direction: row; justify-content: space-around; border-bottom: 0; border-radius: 26px 26px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
   .feed-corner { right: 12px; bottom: 96px; }
   .nowbar { left: 12px; right: 12px; bottom: 164px; width: auto; transform: none; }
 }

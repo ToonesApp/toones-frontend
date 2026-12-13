@@ -54,27 +54,19 @@
 @keyframes hud-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* Menu rail; 4px padding keeps it clear of the panel at left 84px */
-.home-rail { position: fixed; z-index: 21; left: 16px; top: 64px; display: flex; flex-direction: column; gap: 8px; }
-.home-rail .menu-rail { padding: 4px; }
-.hud-panel-btn { display: grid; place-items: center; height: 40px; padding: 0; }
+.home-rail { position: fixed; z-index: 21; left: 16px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none; }
+.home-rail > * { pointer-events: auto; }
 .hud-switch-wrap { display: flex; }
 
 /* Side panel */
-.panel { position: fixed; z-index: 20; left: 84px; top: 64px; bottom: 16px; width: 300px; display: flex; flex-direction: column; gap: 12px; transition: transform 300ms var(--ease-open), opacity 300ms; }
+.panel { position: fixed; z-index: 20; left: 84px; top: 64px; width: 300px; max-height: calc((100dvh - 80px) / var(--ui-zoom, 1)); display: flex; flex-direction: column; gap: 12px; transition: transform 300ms var(--ease-open), opacity 300ms; }
 .panel.is-closed { transform: translateX(-24px); opacity: 0; pointer-events: none; }
-.panel-greet { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
-.panel-greet h1 { margin: 0; font-size: 22px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; }
-.panel-greet p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.panel-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.panel-stat { padding: 10px 12px; border-radius: 20px; background: var(--well); }
-.panel-stat__value { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
-.panel-stat__label { color: var(--muted); font-size: 12px; }
-.panel-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.panel-list { min-height: 0; max-height: inherit; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .panel-list__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.panel-close { display: none; }
 .panel-count { color: var(--muted); font-size: 12px; }
 .panel-list__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; margin: -2px; padding: 2px; overflow: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--hair3) transparent; }
-.panel-empty { padding: 20px 16px; border-radius: var(--r-well); background: var(--well); color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
+.panel-title { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.panel-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 16px; border-radius: var(--r-well); background: var(--well); color: var(--muted); font-size: 14px; line-height: 1.5; text-align: center; }
 .panel-row { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--r-well); background: var(--ghost); transition: background var(--t-press); }
 .panel-row.is-on { background: var(--field); }
 .panel-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; border-radius: 20px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
@@ -110,9 +102,8 @@
 @keyframes hud-up { from { opacity: 0; transform: translateY(8px); } }
 
 /* Bottom right */
-.hud-corner { position: fixed; z-index: 20; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; }
-.hud-drops-btn { display: none; align-items: center; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 500; }
-.hud-games-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 500; }
+.hud-corner { position: fixed; z-index: 20; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 12px; }
+.hud-drops-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; font-size: 14px; font-weight: 500; }
 
 /* Record dialog */
 .rec-scrim { position: fixed; z-index: 50; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgb(27 36 48 / 28%); animation: rec-fade 200ms ease-out; }
@@ -140,16 +131,15 @@
 .hud-top, .hud-toast-wrap, .home-rail, .panel, .hud-zoom, .hud-bottom, .hud-corner, .rec { zoom: var(--ui-zoom, 1); }
 
 @media (max-width: 899px) {
-  .hud-search, .hud-panel-btn { display: none; }
-  .home-rail { top: 62px; left: 12px; }
-  .home-rail .menu-rail { flex-direction: row; }
+  .hud-search { display: none; }
+  .home-rail { top: 62px; bottom: auto; left: 12px; justify-content: flex-start; }
+  .home-rail { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px; right: 12px; }
+  .home-rail .menu-rail { flex-direction: row; padding: 6px; gap: 4px; border-radius: 26px; }
+  .home-rail .menu-rail__cell { width: 52px; height: 64px; }
   .panel { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; max-height: 70dvh; z-index: 45; }
   .panel.is-closed { transform: translateY(24px); }
-  .panel-close { display: inline-flex; }
   .hud-zoom { top: auto; bottom: 84px; right: 12px; transform: none; }
   .hud-corner { right: 12px; bottom: 12px; }
-  .hud-drops-btn { display: inline-flex; }
-  .hud-night > span:last-child { display: none; }
   .hud-bottom { left: 12px; bottom: 84px; width: calc(100% - 88px); transform: none; }
 }
 
@@ -157,13 +147,8 @@
 @keyframes toones-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes toones-pop { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
 .panel > * { animation: toones-rise 520ms var(--ease-open) backwards; }
-.panel > :nth-child(2) { animation-delay: 90ms; }
-.panel-stat { animation: toones-pop 420ms var(--ease-open) backwards; }
-.panel-stat:nth-child(1) { animation-delay: 200ms; }
-.panel-stat:nth-child(2) { animation-delay: 260ms; }
-.panel-stat:nth-child(3) { animation-delay: 320ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel > *, .panel-stat { animation: none; }
+  .panel > * { animation: none; }
   .panel, .hud-toast, .hud-player, .hud-spot, .rec, .rec-scrim { transition: none; animation: none; }
 }

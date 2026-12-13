@@ -3,8 +3,6 @@
 .games-sky { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 /* The page content follows the interface scale (see lib/uiZoom); the header does via .hud-top */
 .games-col { zoom: var(--ui-zoom, 1); }
-.games-top__right { display: flex; align-items: center; gap: 8px; }
-.games-night > span:last-child { display: none; }
 .games-col { position: relative; z-index: 10; display: flex; flex-direction: column; gap: 18px; width: min(940px, 100% - 32px); margin: 0 auto; padding: 72px 0 40px; }
 .games-col--narrow { width: min(560px, 100% - 24px); }
 .games-col > * { animation: toones-rise 480ms var(--ease-open) backwards; }
@@ -18,11 +16,9 @@
 
 /* Hub cards */
 .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.game-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 304px; padding: 18px 20px 20px; overflow: hidden; border: 1px solid var(--hair); border-radius: var(--r-card); background: linear-gradient(165deg, color-mix(in oklab, var(--tint) 30%, var(--paper)), var(--paper) 64%); box-shadow: var(--shadow-chip); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 240ms var(--ease-open), box-shadow 240ms; }
+.game-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 304px; padding: 18px 20px 20px; overflow: hidden; border: 1px solid var(--hair); border-radius: var(--r-card); background: linear-gradient(165deg, color-mix(in oklab, var(--tint) 30%, var(--paper)), var(--paper) 64%); box-shadow: var(--shadow-chip); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ink); }
 .game-card::before { content: ''; position: absolute; right: -46px; top: -56px; width: 210px; height: 210px; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%; background: color-mix(in oklab, var(--tint) 26%, transparent); animation: game-blob 9s ease-in-out infinite alternate; }
 .game-card > * { position: relative; }
-.game-card:hover, .game-card:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 0 rgb(27 36 48 / 5%), 0 24px 36px rgb(27 36 48 / 14%); }
-.game-card:active { transform: translateY(2px); transition-duration: var(--t-press); }
 .game-card__mascot { align-self: center; margin-bottom: 6px; }
 .game-card h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
 .game-card p { margin: 0; color: var(--muted); font-size: 14px; }
