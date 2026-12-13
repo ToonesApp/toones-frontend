@@ -73,10 +73,10 @@
 .round__replay { height: 40px; padding: 0 16px 0 12px; }
 .round__caption { margin: 0; padding: 10px 14px; border-radius: var(--r-input); background: var(--well); font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
 .round__options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.option { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 14px; border: 1px solid var(--hair2); border-radius: var(--r-input); background: var(--field); color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; box-shadow: var(--lip-ghost); }
+.option { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 14px; border: 1px solid var(--hair3); border-radius: var(--r-input); background: var(--field); color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; box-shadow: var(--lip-ghost); }
 .option:hover { border-color: var(--ink); }
 .option:active { box-shadow: var(--lip-ghost-pressed); }
-.option kbd { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 8px; background: var(--well); color: var(--muted); font: inherit; font-size: 11px; }
+.option kbd { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: var(--r-xs); background: var(--well); color: var(--muted); font: inherit; font-size: 11px; }
 .round__type { display: flex; gap: 10px; }
 .round__type .ui-input { height: 48px; font-size: 16px; }
 .round__globe { align-self: center; width: min(100%, 300px); }
@@ -112,3 +112,22 @@
 }
 
 .games-head .games-streak { margin-top: 8px; color: var(--terracotta); font-weight: 500; }
+
+/* Game feel: the score and streak pop when they change, a right answer lands with a bounce, a wrong one with a small shake */
+@keyframes game-pop { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes game-land { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes game-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.round__score { animation: game-pop 360ms var(--ease-open); }
+.round__streak.is-hot { animation: game-pop 420ms var(--ease-open); }
+.reveal__verdict { animation: game-land 300ms var(--ease-open); }
+.reveal__verdict:not(.is-right) { animation: game-shake 360ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .round__score, .round__streak.is-hot, .reveal__verdict { animation: none; } }
+
+/* Challenges */
+.results__challenge { margin: 0; font-weight: 600; color: var(--terracotta); }
+.challenge { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.challenge__list { display: flex; flex-direction: column; gap: 6px; width: 100%; max-height: 220px; overflow: auto; }
+.challenge__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--hair3); border-radius: var(--r-input); background: var(--field); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.challenge__row:hover:not(:disabled) { border-color: var(--ink); }
+.challenge__row:disabled { opacity: .6; cursor: default; }
+.challenge__state { color: var(--muted); font-size: 12px; }

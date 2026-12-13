@@ -2,10 +2,9 @@ import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { useGo } from '../../lib/pageNav'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
-import { NightToggle } from '../../ui'
 import { FeedSky } from '../feed/skyEngine'
 import { useHome, type User } from '../home/homeStore'
-import { AccountMenu } from '../home/hud/AccountMenu'
+import { TopActions } from '../home/hud/TopActions'
 import { GamesButton } from '../menu/GamesButton'
 import { MenuRail } from '../menu/MenuRail'
 import { MENU_PATH } from '../menu/menu'
@@ -56,10 +55,7 @@ export default function GamesPage() {
             TOONES
           </Link>
         </div>
-        <div className="top-right">
-          <NightToggle hideLabel />
-          <AccountMenu />
-        </div>
+        <TopActions />
       </header>
       <div className="home-rail">
         <MenuRail active={null} onSelect={(id) => go(MENU_PATH[id])} />
