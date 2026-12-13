@@ -14,6 +14,9 @@ export const KEYS = {
   /* Feed preferences that stay on this device */
   feedSettings: 'toones-feed-settings',
   inboxRead: 'toones-feed-read',
+  gamesMuted: 'toones-games-muted',
+  /* Daily challenges already played on this device, by game */
+  gamesDaily: 'toones-games-daily',
 } as const
 
 export type StorageKey = (typeof KEYS)[keyof typeof KEYS]

@@ -37,5 +37,8 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Validate game data
+        run: npm run validate:games
+
       - name: Type-check and build
         run: npm run build

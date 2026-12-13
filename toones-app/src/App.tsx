@@ -14,6 +14,7 @@ const HomePage = lazy(() => import('./components/features/home/HomePage'))
 const FeedPage = lazy(() => import('./components/features/feed/FeedPage'))
 // The design-system showcase ships only in dev builds; in production the import is dead code and tree-shaken out.
 const DevPage = import.meta.env.DEV ? lazy(() => import('./dev/DevPage')) : null
+const GamesPage = lazy(() => import('./components/features/games/GamesPage'))
 
 function App() {
   return (
@@ -56,6 +57,14 @@ function App() {
               }
             />
           )}
+          <Route
+            path="/games/*"
+            element={
+              <Suspense fallback={null}>
+                <GamesPage />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<PageNotFound />} />
         </Routes>
       </Router>
