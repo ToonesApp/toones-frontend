@@ -6,7 +6,7 @@ import { prefersReducedMotion } from '../../characters/clay'
 import { ClayCharacter } from '../../characters/ClayCharacter'
 import { useLooks } from '../../characters/lookStore'
 import { ClayButton, EyeIcon, EyeOffIcon, NightToggle, PaperChip, SegmentedTabs } from '../../ui'
-import { ApiError, googleLogin, login, register, saveLook, setToken, type AuthResult } from '../../lib/api'
+import { ApiError, googleLogin, health, login, register, saveLook, setToken, type AuthResult } from '../../lib/api'
 import { GOOGLE_CLIENT_ID } from '../../lib/google'
 import { KEYS, write, writeJSON } from '../../lib/storage'
 import { AuthScene } from './AuthScene'
@@ -91,6 +91,9 @@ export default function AuthPage() {
   const up = mode === 'up'
   const { status: handleStatus, ok: handleOk } = useUsername(up ? values.username : '')
   const typed = values.name.length + values.email.length + values.username.length
+
+  // The API sleeps when idle; waking it as the page opens means the first handle check isn't slow
+  useEffect(() => { health().catch(() => {}) }, [])
 
   useEffect(() => {
     engine.current?.setMode(mode, modeReady.current)

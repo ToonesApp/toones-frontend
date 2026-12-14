@@ -6,7 +6,7 @@ export type UsernameStatus = 'empty' | 'short' | 'checking' | 'available' | 'tak
 
 const MIN = 3
 const MAX = 24
-const DEBOUNCE_MS = 450
+const DEBOUNCE_MS = 300
 
 /** Keeps only handle-legal characters: lowercase letters, digits and underscores. */
 export function cleanHandle(raw: string): string {
