@@ -57,8 +57,10 @@ function playFeed(t: Toone, from = 0) {
   zero = performance.now() - from * 1000
   if (from === 0) void countListen(t)
 
+  let fellBack = false
   const standIn = () => {
-    if (mine !== token) return
+    if (mine !== token || fellBack) return
+    fellBack = true
     audio = null
     ctx = new AudioContext()
     void ctx.resume()
