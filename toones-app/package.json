@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview",
+    "validate:css": "node scripts/check-css.mjs",
     "validate:games": "node scripts/games.mjs",
     "games:options": "node scripts/games.mjs --fill"
   },
