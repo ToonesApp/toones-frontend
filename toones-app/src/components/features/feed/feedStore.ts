@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { sanitizeLook, type Look } from '../../characters/avatar'
-import { deleteComment, getComments, getSounds, getToken, likeSound, postComment, unlikeSound, uploadPhoto, type ApiComment, type ApiSound } from '../../lib/api'
+import { deleteComment, deleteSound, getComments, getSounds, getToken, likeSound, postComment, unlikeSound, uploadPhoto, type ApiComment, type ApiSound } from '../../lib/api'
 import { canonicalAudioSetLabel } from '../../lib/audioSetLabels'
 import { angularDistance, type LngLat } from '../../lib/geo'
 import { KEYS, readJSON, writeJSON } from '../../lib/storage'
@@ -75,6 +75,8 @@ type FeedState = {
   /** Resolves true once the server accepted it. */
   addComment: (id: string, text: string) => Promise<boolean>
   removeComment: (id: string, commentId: string) => Promise<void>
+  /** Deletes your own Toone. Resolves with your new XP once the server did it, or null if it could not. */
+  removeToone: (id: string) => Promise<{ xp: number | null } | null>
   addPhoto: (id: string, file: File) => void
   setSlide: (id: string, i: number) => void
   openDetail: (id: string) => void
@@ -286,6 +288,26 @@ export const useFeed = create<FeedState>()((set, get) => {
       } catch (e) {
         get().flash(errorText(e, 'Couldn’t delete the comment'))
       }
+    },
+
+    removeToone: async (id) => {
+      let xp: number | null = null
+      // A Toone that only lives on this device was never sent to the server.
+      if (!id.startsWith('local-')) {
+        try {
+          xp = (await deleteSound(id)).xp
+        } catch (e) {
+          get().flash(errorText(e, 'Couldn’t delete the Toone'))
+          return null
+        }
+      }
+      const threads = { ...get().threads }
+      const photos = { ...get().photos }
+      delete threads[id]
+      delete photos[id]
+      set({ toones: get().toones.filter((t) => t.id !== id), nearby: get().nearby.filter((t) => t.id !== id), threads, photos, detail: get().detail === id ? null : get().detail })
+      get().flash('Toone deleted')
+      return { xp }
     },
 
     addPhoto: (id, file) => {

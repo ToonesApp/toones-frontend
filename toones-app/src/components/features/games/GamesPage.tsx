@@ -1,5 +1,6 @@
-import { Suspense, lazy, useEffect, useRef } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
+import { ApiError, getToken, me } from '../../lib/api'
 import { useGo } from '../../lib/pageNav'
 import { KEYS, read, readJSON, useNight } from '../../lib/storage'
 import { FeedSky } from '../feed/skyEngine'
@@ -40,10 +41,22 @@ function Sky() {
 
 export default function GamesPage() {
   const go = useGo()
+  const [, recheck] = useState(0)
   useEffect(() => {
     stopPlayback()
     useHome.setState({ user: readJSON<User>(KEYS.user, { name: '', email: '' }), xp: Number(read(KEYS.xp) ?? 0) || 0 })
     void useScores.getState().load()
+    // A token in storage is not proof of a session (it may have expired), so ask the server
+    // and drop it if refused. Network errors keep it: offline is not signed out.
+    if (getToken()) {
+      me().catch((e) => {
+        if (e instanceof ApiError && e.status === 401) {
+          useHome.getState().signOut()
+          void useScores.getState().load()
+          recheck((n) => n + 1)
+        }
+      })
+    }
   }, [])
 
   return (

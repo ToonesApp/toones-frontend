@@ -6,8 +6,9 @@ import { useLook } from '../../characters/lookStore'
 import { BioCard } from '../profile/BioCard'
 import { LevelCard } from '../profile/LevelCard'
 import { ProfileEditor } from '../profile/ProfileEditor'
-import { setNight, useNight } from '../../lib/storage'
-import { ClayButton, PaperChip, SegmentedTabs } from '../../ui'
+import { ApiError, deleteAccount } from '../../lib/api'
+import { KEYS, setNight, useNight, write } from '../../lib/storage'
+import { ClayButton, ConfirmDialog, PaperChip, SegmentedTabs } from '../../ui'
 import { displayName, useHome } from '../home/homeStore'
 import { useFeed, visibleToones, type Settings, type Tab } from './feedStore'
 import { ChallengeRows } from '../games/ChallengeRows'
@@ -94,6 +95,55 @@ const SWITCHES: readonly { key: keyof Settings | 'night'; label: string; hint: s
   { key: 'night', label: 'Night mode', hint: 'Shared with the globe' },
 ]
 
+/** Deleting the account erases everything it made on the server, then wipes this device and starts clean. */
+function DeleteAccount() {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const confirm = async (password: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteAccount(password)
+    } catch (e) {
+      setBusy(false)
+      setError(e instanceof ApiError ? e.message : 'Couldn’t delete your account. Try again.')
+      return
+    }
+    useHome.getState().signOut()
+    for (const key of [KEYS.drops, KEYS.xp, KEYS.listens, KEYS.inboxRead]) write(key, null)
+    window.location.assign('/')
+  }
+
+  return (
+    <>
+      <PaperChip radius="card" className="settings settings--danger">
+        <div className="setting">
+          <span>
+            <span className="setting__label">Delete account</span>
+            <span className="setting__hint">Erases your Toones, comments, likes, friends and scores for good.</span>
+          </span>
+          <button type="button" className="ui-btn ui-press ui-btn--ghost setting__danger" onClick={() => { setError(null); setOpen(true) }}>
+            Delete
+          </button>
+        </div>
+      </PaperChip>
+      <ConfirmDialog
+        open={open}
+        title="Delete your account?"
+        body="Everything you made is removed, and your friends lose their link to you. This can’t be undone."
+        confirmLabel="Delete my account"
+        passwordHint="Your password (leave it empty if you sign in with Google)"
+        busy={busy}
+        error={error}
+        onConfirm={(p) => void confirm(p)}
+        onCancel={() => setOpen(false)}
+      />
+    </>
+  )
+}
+
 export function SettingsView() {
   const settings = useFeed((s) => s.settings)
   const setSetting = useFeed((s) => s.setSetting)
@@ -143,6 +193,7 @@ export function SettingsView() {
           )
         })}
       </PaperChip>
+      <DeleteAccount />
     </>
   )
 }
