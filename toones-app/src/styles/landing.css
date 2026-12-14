@@ -32,17 +32,13 @@
 
 .landing__signin {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   text-decoration: none;
 }
 
 .landing__signin:hover {
   color: var(--ink);
-}
-
-.landing__signup {
-  height: 42px;
-  padding: 0 18px;
 }
 
 .landing__hero {

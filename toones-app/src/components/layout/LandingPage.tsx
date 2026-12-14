@@ -9,7 +9,6 @@ const LandingPage = () => {
         <Link to="/" className="brand-wordmark" aria-label="TOONES, home">TOONES</Link>
         <nav className="landing__nav" aria-label="Account">
           <Link className="landing__signin" to="/auth">Sign in</Link>
-          <Link className="ui-btn ui-press ui-btn--primary landing__signup" to="/auth">Sign up</Link>
         </nav>
       </header>
 
@@ -22,16 +21,12 @@ const LandingPage = () => {
         </p>
         <div className="landing__actions">
           <Link className="ui-btn ui-press ui-btn--primary" to="/auth">Sign up</Link>
-          <a className="ui-btn ui-press ui-btn--ghost" href="#how-it-works">How it works</a>
+          <Link className="ui-btn ui-press ui-btn--ghost" to="/games">Play a game</Link>
         </div>
       </section>
 
       <section className="landing__globe" aria-label="A world of voices">
         <Globe landing />
-      </section>
-
-      <section id="how-it-works" className="sr-only">
-        Record a voice note, pin it to your location, and discover what people have left behind.
       </section>
     </main>
   )
