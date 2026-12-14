@@ -25,15 +25,17 @@ type WaveformProps = {
   playing: boolean
   onSeek?: (fraction: number) => void
   className?: string
+  /** Draw in white, for sitting over a photo or dark cover. */
+  onDark?: boolean
 }
 
-export function Waveform({ id, bars, height, minBar, maxBar, progress, playing, onSeek, className }: WaveformProps) {
+export function Waveform({ id, bars, height, minBar, maxBar, progress, playing, onSeek, className, onDark }: WaveformProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [night] = useNight()
-  const live = useRef({ progress, playing, night })
+  const live = useRef({ progress, playing, night, onDark })
 
   useEffect(() => {
-    live.current = { progress, playing, night }
+    live.current = { progress, playing, night, onDark }
   })
 
   useEffect(() => {
@@ -48,8 +50,8 @@ export function Waveform({ id, bars, height, minBar, maxBar, progress, playing, 
       const p = live.current
       g.clearRect(0, 0, w, h)
       const bw = (w - GAP * (bars - 1)) / bars
-      const played = p.night ? '#F0A58A' : '#C45C3E'
-      const rest = p.night ? 'rgba(165,178,198,.35)' : 'rgba(90,103,116,.35)'
+      const played = p.onDark ? '#FFFFFF' : p.night ? '#F0A58A' : '#C45C3E'
+      const rest = p.onDark ? 'rgba(255,255,255,.38)' : p.night ? 'rgba(165,178,198,.35)' : 'rgba(90,103,116,.35)'
       shape.forEach((v, i) => {
         const shimmer = p.playing && !reduce ? 1 + 0.2 * Math.sin(now / 125 + i * 0.9) : 1
         const bh = Math.min(h, (minBar + (maxBar - minBar) * v) * shimmer)
@@ -62,7 +64,7 @@ export function Waveform({ id, bars, height, minBar, maxBar, progress, playing, 
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [id, bars, minBar, maxBar, playing, progress, night])
+  }, [id, bars, minBar, maxBar, playing, progress, night, onDark])
 
   const seek = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!onSeek) return
