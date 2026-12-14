@@ -334,6 +334,16 @@ export function deleteComment(id: string, commentId: string) {
   return request<{ deleted: boolean; commentCount: number }>(`/sounds/${id}/comments/${commentId}`, { method: 'DELETE', headers: authHeader() })
 }
 
+/** DELETE /sounds/:id (the uploader only): removes the Toone with its audio, photos, likes and comments, and takes back its XP. */
+export function deleteSound(id: string) {
+  return request<{ deleted: boolean; xp: number; level: number }>(`/sounds/${id}`, { method: 'DELETE', headers: authHeader() })
+}
+
+/** DELETE /auth/me: permanently deletes the account and everything it made. Password accounts must send their password; Google-only accounts need none. */
+export function deleteAccount(password?: string) {
+  return request<{ deleted: boolean }>('/auth/me', { method: 'DELETE', body: JSON.stringify({ password: password ?? '' }), headers: authHeader() })
+}
+
 export type GameBest = { today: number | null; allTime: number | null }
 
 /** GET /games/bests (signed in): your best score today and ever, keyed by game id, and your daily play streak. */

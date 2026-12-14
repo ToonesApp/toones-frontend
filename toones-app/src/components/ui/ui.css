@@ -70,3 +70,18 @@
 
 /* Icons (overrides legacy global svg sizing) */
 .ui-icon { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Confirm dialog for things that cannot be undone */
+.confirm { position: fixed; z-index: 95; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(8 12 24 / 50%); animation: confirm-in 160ms ease-out; }
+@keyframes confirm-in { from { opacity: 0; } }
+.confirm__card { width: min(420px, 100%); padding: 26px 26px 22px; background: var(--field); }
+.confirm__card h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.confirm__card p { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.confirm__field { display: block; margin-top: 16px; }
+.confirm__field span { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+.confirm__field input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--hair3); border-radius: var(--r-input); background: var(--paper); color: var(--ink); font: inherit; }
+.confirm__card .confirm__error { color: var(--terracotta); font-weight: 600; }
+.confirm__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.confirm__danger { background: #B3392B; color: #fff; }
+.confirm__danger:hover:not(:disabled) { background: #9C2F23; }
+.confirm__danger:disabled, .confirm__actions .ui-btn:disabled { opacity: .6; }

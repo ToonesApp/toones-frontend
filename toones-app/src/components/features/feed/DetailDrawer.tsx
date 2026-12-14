@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MAX_COMMENT_LENGTH } from '../../lib/api'
-import { BackIcon, PauseIcon, PlayIcon } from '../../ui'
-import { seekFeed, toggleFeed } from './feedPlayer'
+import { BackIcon, ConfirmDialog, PauseIcon, PlayIcon } from '../../ui'
+import { useHome } from '../home/homeStore'
+import { seekFeed, stopFeed, toggleFeed } from './feedPlayer'
 import { useFeed } from './feedStore'
 import { fmtDur, initialOf, shortAgo } from './format'
 import { MiniMap } from './MiniMap'
@@ -31,7 +32,9 @@ function DrawerBody({ id, open }: { id: string; open: boolean }) {
   const elapsed = useFeed((s) => (s.playing?.id === id ? s.playing.elapsed : 0))
   const thread = useFeed((s) => s.threads[id])
   const hasPhotos = useFeed((s) => !!s.photos[id]?.length)
-  const { closeDetail: close, loadComments, addComment, removeComment } = useFeed.getState()
+  const { closeDetail: close, loadComments, addComment, removeComment, removeToone } = useFeed.getState()
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [text, setText] = useState('')
   const [posting, setPosting] = useState(false)
   const backRef = useRef<HTMLButtonElement>(null)
@@ -43,13 +46,23 @@ function DrawerBody({ id, open }: { id: string; open: boolean }) {
   useEffect(() => {
     if (!open) return
     backRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !confirming && close()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, close])
+  }, [open, close, confirming])
 
   if (!toone) return null
   const comments = thread?.items ?? []
+  const remove = async () => {
+    setDeleting(true)
+    if (playing) stopFeed()
+    const done = await removeToone(id)
+    setDeleting(false)
+    setConfirming(false)
+    if (!done) return
+    useHome.getState().removeDrop(id)
+    if (done.xp !== null) useHome.getState().setXp(done.xp)
+  }
   const post = async () => {
     const body = text.trim()
     if (!body || posting) return
@@ -67,7 +80,14 @@ function DrawerBody({ id, open }: { id: string; open: boolean }) {
             <BackIcon />
             Back
           </button>
-          <span className="cat-pill">{toone.cat}</span>
+          <span className="drawer__top-right">
+            {toone.mine && (
+              <button type="button" className="pill-btn pill-btn--danger ui-press" onClick={() => setConfirming(true)}>
+                Delete
+              </button>
+            )}
+            <span className="cat-pill">{toone.cat}</span>
+          </span>
         </div>
 
         {(toone.mine || hasPhotos) && <Photos toone={toone} height={260} />}
@@ -163,6 +183,15 @@ function DrawerBody({ id, open }: { id: string; open: boolean }) {
           </button>
         )}
       </aside>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete this Toone?"
+        body="Its audio, photos, likes and comments are removed for good, and you lose the XP it earned. This can’t be undone."
+        confirmLabel="Delete"
+        busy={deleting}
+        onConfirm={() => void remove()}
+        onCancel={() => setConfirming(false)}
+      />
     </>
   )
 }

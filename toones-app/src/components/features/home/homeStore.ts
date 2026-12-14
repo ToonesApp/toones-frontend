@@ -71,6 +71,8 @@ type HomeState = {
   closeRecord: () => void
   addDrop: (d: Omit<Drop, 'id' | 'when' | 'place'> & { id?: string }) => Drop
   markListened: (id: string) => void
+  /** Takes a deleted Toone off the globe and this device's list. */
+  removeDrop: (id: string) => void
   setPlaying: (p: HomeState['playing']) => void
   setXp: (xp: number) => { level: number; levelledUp: boolean }
   hydrate: () => Promise<void>
@@ -184,6 +186,12 @@ export const useHome = create<HomeState>()((set, get) => ({
     write(KEYS.listens, String(listens + 1))
     set({ drops: nextDrops, world: nextWorld, listens: listens + 1 })
     if ((first || other) && getToken()) recordListen(id).then((res) => get().setXp(res.xp)).catch(() => undefined)
+  },
+
+  removeDrop: (id) => {
+    const drops = get().drops.filter((d) => d.id !== id)
+    writeJSON(KEYS.drops, drops)
+    set({ drops, world: get().world.filter((d) => d.id !== id) })
   },
 
   setPlaying: (playing) => set({ playing }),
