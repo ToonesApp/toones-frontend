@@ -7,6 +7,7 @@ import AuthPage from './components/features/auth/AuthPage'
 import { RequireAuth } from './components/features/auth/RequireAuth'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './components/features/auth/RecoverPage'
 import LandingPage from './components/layout/LandingPage'
+import { SmallScreenNote } from './components/layout/SmallScreenNote'
 
 import './App.css'
 
@@ -20,6 +21,7 @@ function App() {
   return (
     <>
       <Preloader />
+      <SmallScreenNote />
       <Router>
         <Routes>
           <Route path="/" element={<LandingPage />} />
